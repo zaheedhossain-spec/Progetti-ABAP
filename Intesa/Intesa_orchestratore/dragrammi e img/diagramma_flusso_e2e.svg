@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2500">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4a5568"/>
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e53e3e"/>
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#48bb78"/>
+    </marker>
+    <!-- Drop shadow filter -->
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.1"/>
+    </filter>
+    <!-- Styles -->
+    <style>
+      .title { font-family: 'Segoe UI', sans-serif; font-size: 22px; font-weight: 700; fill: #1a202c; }
+      .subtitle { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #718096; }
+      .step-text { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #ffffff; text-anchor: middle; }
+      .step-text-dark { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #1a202c; text-anchor: middle; }
+      .tech-text { font-family: 'Consolas', monospace; font-size: 11px; fill: #e2e8f0; text-anchor: middle; }
+      .tech-text-dark { font-family: 'Consolas', monospace; font-size: 11px; fill: #4a5568; text-anchor: middle; }
+      .decision-text { font-family: 'Segoe UI', sans-serif; font-size: 12px; fill: #ffffff; text-anchor: middle; }
+      .label-text { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #4a5568; text-anchor: middle; font-weight: 600; }
+      .note-text { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #4a5568; text-anchor: middle; }
+      .arrow { stroke: #4a5568; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+      .arrow-red { stroke: #e53e3e; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead-red); }
+      .arrow-green { stroke: #48bb78; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead-green); }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="2500" fill="#f7fafc"/>
+
+  <!-- Title -->
+  <text x="600" y="45" class="title" text-anchor="middle">Orchestratore SAP - Flusso End-to-End</text>
+  <text x="600" y="68" class="subtitle" text-anchor="middle">Lifecycle completo di esecuzione task - ZCL_AFC_*</text>
+
+  <!-- ============ START ============ -->
+  <ellipse cx="600" cy="120" rx="160" ry="32" fill="#805ad5" filter="url(#shadow)"/>
+  <text x="600" y="117" class="step-text" font-weight="600">Evento Ricevuto</text>
+  <text x="600" y="133" class="tech-text">(RFC Asincrona)</text>
+
+  <!-- Arrow START → STEP 1 -->
+  <line x1="600" y1="152" x2="600" y2="185" class="arrow"/>
+
+  <!-- ============ STEP 1 ============ -->
+  <rect x="430" y="185" width="340" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="210" class="step-text" font-weight="600">1. Registrazione Evento</text>
+  <text x="600" y="230" class="tech-text">ZCL_AFC_DB=&gt;CREATE_TASK</text>
+
+  <!-- Arrow STEP 1 → STEP 2 -->
+  <line x1="600" y1="245" x2="600" y2="278" class="arrow"/>
+
+  <!-- ============ STEP 2 ============ -->
+  <rect x="390" y="278" width="420" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="303" class="step-text" font-weight="600">2. Creazione Step da Customizing</text>
+  <text x="600" y="323" class="tech-text">CREATE_TASK_STEP (ZAFC_STEP_CUST → ZAFC_STEP)</text>
+
+  <!-- Arrow STEP 2 → STEP 3 -->
+  <line x1="600" y1="338" x2="600" y2="371" class="arrow"/>
+
+  <!-- ============ STEP 3 ============ -->
+  <rect x="390" y="371" width="420" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="396" class="step-text" font-weight="600">3. Task Runner (Job Batch Periodico)</text>
+  <text x="600" y="416" class="tech-text">ZCL_AFC_TASK_RUNNER=&gt;EXECUTE()</text>
+
+  <!-- Arrow STEP 3 → STEP 4 -->
+  <line x1="600" y1="431" x2="600" y2="464" class="arrow"/>
+
+  <!-- ============ STEP 4 ============ -->
+  <rect x="360" y="464" width="480" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="489" class="step-text" font-weight="600">4. Validazione Prerequisiti</text>
+  <text x="600" y="509" class="tech-text">validate_parallelism | validate_execution_month | validate_predecessor</text>
+
+  <!-- Arrow STEP 4 → DECISION 1 -->
+  <line x1="600" y1="524" x2="600" y2="567" class="arrow"/>
+
+  <!-- ============ DECISION 1 ============ -->
+  <polygon points="600,567 720,620 600,673 480,620" fill="#ed8936" filter="url(#shadow)"/>
+  <text x="600" y="616" class="decision-text" font-weight="600">Prerequisiti</text>
+  <text x="600" y="632" class="decision-text" font-weight="600">OK?</text>
+
+  <!-- Arrow DECISION 1 → YES → STEP 5 -->
+  <line x1="600" y1="673" x2="600" y2="716" class="arrow"/>
+  <text x="612" y="698" class="label-text" fill="#48bb78">SI</text>
+
+  <!-- Arrow DECISION 1 → NO → NOTE -->
+  <line x1="720" y1="620" x2="880" y2="620" class="arrow"/>
+  <line x1="880" y1="620" x2="880" y2="706" class="arrow"/>
+  <text x="800" y="612" class="label-text" fill="#e53e3e">NO</text>
+
+  <!-- NOTE box (gray) -->
+  <rect x="790" y="706" width="180" height="55" rx="8" fill="#a0aec0" filter="url(#shadow)"/>
+  <text x="880" y="727" class="step-text" font-size="11">Step resta in attesa</text>
+  <text x="880" y="745" class="tech-text" fill="#fff">(log messaggio)</text>
+
+  <!-- ============ STEP 5 ============ -->
+  <rect x="410" y="716" width="380" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="741" class="step-text" font-weight="600">5. Pre-Check</text>
+  <text x="600" y="761" class="tech-text">(FM configurato: z_step_pre_check)</text>
+
+  <!-- Arrow STEP 5 → DECISION 2 -->
+  <line x1="600" y1="776" x2="600" y2="819" class="arrow"/>
+
+  <!-- ============ DECISION 2 ============ -->
+  <polygon points="600,819 720,872 600,925 480,872" fill="#ed8936" filter="url(#shadow)"/>
+  <text x="600" y="868" class="decision-text" font-weight="600">Pre-Check</text>
+  <text x="600" y="884" class="decision-text" font-weight="600">OK?</text>
+
+  <!-- Arrow DECISION 2 → YES → STEP 6 -->
+  <line x1="600" y1="925" x2="600" y2="968" class="arrow"/>
+  <text x="612" y="950" class="label-text" fill="#48bb78">SI</text>
+
+  <!-- Arrow DECISION 2 → NO → ERROR -->
+  <line x1="720" y1="872" x2="880" y2="872" class="arrow-red"/>
+  <line x1="880" y1="872" x2="880" y2="958" class="arrow-red"/>
+  <text x="800" y="864" class="label-text" fill="#e53e3e">NO</text>
+
+  <!-- ERROR box (red) -->
+  <rect x="790" y="958" width="180" height="55" rx="8" fill="#e53e3e" filter="url(#shadow)"/>
+  <text x="880" y="980" class="step-text" font-size="11" font-weight="600">Errore Pre-Check</text>
+  <text x="880" y="998" class="tech-text">TEC=KO, LOG=ON_HOLD</text>
+
+  <!-- ============ STEP 6 ============ -->
+  <rect x="390" y="968" width="420" height="90" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="993" class="step-text" font-weight="600">6. Esecuzione Step</text>
+  <text x="600" y="1014" class="tech-text">PRG: JOB_OPEN → SUBMIT → JOB_CLOSE</text>
+  <text x="600" y="1031" class="tech-text">CHAIN: RSPC_API_CHAIN_START</text>
+  <text x="600" y="1048" class="tech-text">FM: CALL FUNCTION dinamico</text>
+
+  <!-- Arrow STEP 6 → STEP 7 -->
+  <line x1="600" y1="1058" x2="600" y2="1098" class="arrow"/>
+
+  <!-- ============ STEP 7 ============ -->
+  <rect x="380" y="1098" width="440" height="90" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="1123" class="step-text" font-weight="600">7. Task Checker (Job Batch Periodico)</text>
+  <text x="600" y="1143" class="tech-text">ZCL_AFC_TASK_CHECKER=&gt;EXECUTE()</text>
+  <line x1="430" y1="1155" x2="770" y2="1155" stroke="#4a90d9" stroke-width="0.5"/>
+  <text x="600" y="1172" class="tech-text">CHECK_JOB_STATUS | CHECK_CHAIN_STATUS | CHECK_PAPM_STATUS</text>
+
+  <!-- Arrow STEP 7 → DECISION 3 -->
+  <line x1="600" y1="1188" x2="600" y2="1232" class="arrow"/>
+
+  <!-- ============ DECISION 3 ============ -->
+  <polygon points="600,1232 730,1290 600,1348 470,1290" fill="#ed8936" filter="url(#shadow)"/>
+  <text x="600" y="1286" class="decision-text" font-weight="600">Stato</text>
+  <text x="600" y="1302" class="decision-text" font-weight="600">Tecnico?</text>
+
+  <!-- Arrow DECISION 3 → OK → STEP 8 -->
+  <line x1="600" y1="1348" x2="600" y2="1400" class="arrow"/>
+  <text x="612" y="1378" class="label-text" fill="#48bb78">OK</text>
+
+  <!-- Arrow DECISION 3 → KO → ERROR2 -->
+  <line x1="730" y1="1290" x2="880" y2="1290" class="arrow-red"/>
+  <line x1="880" y1="1290" x2="880" y2="1390" class="arrow-red"/>
+  <text x="800" y="1282" class="label-text" fill="#e53e3e">KO</text>
+
+  <!-- ERROR2 box (red) -->
+  <rect x="800" y="1390" width="160" height="55" rx="8" fill="#e53e3e" filter="url(#shadow)"/>
+  <text x="880" y="1412" class="step-text" font-size="11" font-weight="600">Errore Tecnico</text>
+  <text x="880" y="1430" class="tech-text">TEC=KO, LOG=ON_HOLD</text>
+
+  <!-- Arrow DECISION 3 → TIMEOUT → ERROR3 -->
+  <line x1="470" y1="1290" x2="320" y2="1290" class="arrow-red"/>
+  <line x1="320" y1="1290" x2="320" y2="1390" class="arrow-red"/>
+  <text x="390" y="1282" class="label-text" fill="#e53e3e">TIMEOUT</text>
+
+  <!-- ERROR3 box (red) -->
+  <rect x="230" y="1390" width="180" height="55" rx="8" fill="#e53e3e" filter="url(#shadow)"/>
+  <text x="320" y="1412" class="step-text" font-size="11" font-weight="600">Timeout</text>
+  <text x="320" y="1430" class="tech-text">TEC=ON_HOLD, LOG=ON_HOLD</text>
+
+  <!-- ============ STEP 8 ============ -->
+  <rect x="420" y="1400" width="360" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="1425" class="step-text" font-weight="600">8. Post-Check</text>
+  <text x="600" y="1445" class="tech-text">(FM: z_step_post_check)</text>
+
+  <!-- Arrow STEP 8 → DECISION 4 -->
+  <line x1="600" y1="1460" x2="600" y2="1505" class="arrow"/>
+
+  <!-- ============ DECISION 4 ============ -->
+  <polygon points="600,1505 730,1563 600,1621 470,1563" fill="#ed8936" filter="url(#shadow)"/>
+  <text x="600" y="1559" class="decision-text" font-weight="600">Post-Check</text>
+  <text x="600" y="1575" class="decision-text" font-weight="600">OK?</text>
+
+  <!-- Arrow DECISION 4 → YES → SUCCESS -->
+  <line x1="600" y1="1621" x2="600" y2="1670" class="arrow-green"/>
+  <text x="612" y="1650" class="label-text" fill="#48bb78">SI</text>
+
+  <!-- Arrow DECISION 4 → error_type=B → RETRY -->
+  <line x1="730" y1="1563" x2="900" y2="1563" class="arrow-red"/>
+  <line x1="900" y1="1563" x2="900" y2="1660" class="arrow-red"/>
+  <text x="810" y="1553" class="label-text" fill="#e53e3e">NO (type=B)</text>
+
+  <!-- Arrow DECISION 4 → error_type=T → WARNING -->
+  <line x1="470" y1="1563" x2="300" y2="1563" class="arrow"/>
+  <line x1="300" y1="1563" x2="300" y2="1660" class="arrow"/>
+  <text x="385" y="1553" class="label-text" fill="#b7791f">NO (type=T)</text>
+
+  <!-- SUCCESS box (green) -->
+  <rect x="480" y="1670" width="240" height="60" rx="8" fill="#48bb78" filter="url(#shadow)"/>
+  <text x="600" y="1695" class="step-text" font-weight="600">Completed</text>
+  <text x="600" y="1715" class="tech-text">TEC=OK, LOG=COMPLETED</text>
+
+  <!-- RETRY box (orange) -->
+  <rect x="800" y="1660" width="200" height="60" rx="8" fill="#ed8936" filter="url(#shadow)"/>
+  <text x="900" y="1685" class="step-text" font-weight="600">Retry / On-Hold</text>
+  <text x="900" y="1705" class="tech-text">LOG=COMP_ERR</text>
+
+  <!-- WARNING box (yellow) -->
+  <rect x="200" y="1660" width="200" height="60" rx="8" fill="#ecc94b" filter="url(#shadow)"/>
+  <text x="300" y="1685" class="step-text-dark" font-weight="600">Comp. Warnings</text>
+  <text x="300" y="1705" class="tech-text-dark">LOG=COMP_WRG</text>
+
+  <!-- Arrow SUCCESS → STEP 9 -->
+  <line x1="600" y1="1730" x2="600" y2="1785" class="arrow"/>
+
+  <!-- Converging arrows from WARNING and RETRY to STEP 9 -->
+  <path d="M 300 1720 L 300 1760 L 600 1760" class="arrow" style="marker-end: none;"/>
+  <path d="M 900 1720 L 900 1760 L 600 1760" class="arrow" style="marker-end: none;"/>
+
+  <!-- ============ STEP 9 ============ -->
+  <rect x="390" y="1785" width="420" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="1810" class="step-text" font-weight="600">9. Aggiornamento Stato Task</text>
+  <text x="600" y="1830" class="tech-text">ZCL_AFC_DB=&gt;UPDATE_STATO_TASK</text>
+
+  <!-- Arrow STEP 9 → STEP 10 -->
+  <line x1="600" y1="1845" x2="600" y2="1888" class="arrow"/>
+
+  <!-- ============ STEP 10 ============ -->
+  <rect x="400" y="1888" width="400" height="60" rx="8" fill="#2b6cb0" filter="url(#shadow)"/>
+  <text x="600" y="1913" class="step-text" font-weight="600">10. Persistenza Log</text>
+  <text x="600" y="1933" class="tech-text">ZCL_AFC_DB=&gt;LOG (ZAFC_LOG)</text>
+
+  <!-- Arrow STEP 10 → END -->
+  <line x1="600" y1="1948" x2="600" y2="1998" class="arrow"/>
+
+  <!-- ============ END ============ -->
+  <ellipse cx="600" cy="2030" rx="140" ry="32" fill="#805ad5" filter="url(#shadow)"/>
+  <text x="600" y="2035" class="step-text" font-weight="600">Completamento</text>
+
+  <!-- ============ LEGEND ============ -->
+  <rect x="40" y="2100" width="1120" height="110" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="600" y="2130" class="title" text-anchor="middle" font-size="14">Legenda</text>
+
+  <!-- Legend items row 1 -->
+  <rect x="80" y="2145" width="50" height="20" rx="4" fill="#2b6cb0"/>
+  <text x="140" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Step di processo</text>
+
+  <rect x="290" y="2145" width="50" height="20" rx="4" fill="#48bb78"/>
+  <text x="350" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Successo</text>
+
+  <rect x="470" y="2145" width="50" height="20" rx="4" fill="#ed8936"/>
+  <text x="530" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Decisione / Retry</text>
+
+  <rect x="680" y="2145" width="50" height="20" rx="4" fill="#e53e3e"/>
+  <text x="740" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Errore</text>
+
+  <rect x="850" y="2145" width="50" height="20" rx="4" fill="#805ad5"/>
+  <text x="910" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Start / End</text>
+
+  <rect x="1020" y="2145" width="50" height="20" rx="4" fill="#a0aec0"/>
+  <text x="1080" y="2160" style="font-family: 'Segoe UI'; font-size: 12px; fill: #4a5568;">Note</text>
+
+  <!-- Legend items row 2 -->
+  <text x="80" y="2195" style="font-family: 'Consolas', monospace; font-size: 11px; fill: #718096;">Tabelle: ZAFC_TASK, ZAFC_STEP, ZAFC_STEP_CUST, ZAFC_LOG | Classi: ZCL_AFC_DB, ZCL_AFC_TASK_RUNNER, ZCL_AFC_TASK_CHECKER</text>
+
+</svg>

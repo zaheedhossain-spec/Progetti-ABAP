@@ -1,0 +1,3 @@
+FUNCTION-POOL ZAFC_POSTACTIVITIES.          "MESSAGE-ID ..
+
+* INCLUDE LZAFC_POSTACTIVITIESD...           " Local class definition

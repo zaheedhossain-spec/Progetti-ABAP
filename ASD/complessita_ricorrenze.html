@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Complessità e Ricorrenze — ASD Ca' Foscari</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 30px;
+    color: #1a1a1a;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  h1 { color: #1a3a5c; border-bottom: 3px solid #1a3a5c; padding-bottom: 10px; font-size: 26px; }
+  h2 { color: #1a3a5c; border-left: 5px solid #1a3a5c; padding-left: 12px; margin-top: 40px; font-size: 20px; }
+  h3 { color: #2a5a8c; margin-top: 25px; font-size: 16px; }
+  .subtitle { color: #555; font-size: 14px; margin-top: -10px; margin-bottom: 30px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 14px;
+  }
+  th {
+    background-color: #1a3a5c;
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid #ddd; }
+  tr:nth-child(even) { background-color: #f5f8fc; }
+  pre, code {
+    background-color: #f0f4f8;
+    border: 1px solid #ccd;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+  }
+  pre { padding: 15px 18px; overflow-x: auto; line-height: 1.5; }
+  code { padding: 2px 6px; }
+  .box {
+    background: #eef4ff;
+    border-left: 4px solid #1a3a5c;
+    padding: 12px 16px;
+    margin: 15px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .warn {
+    background: #fff8e1;
+    border-left: 4px solid #f0a500;
+    padding: 12px 16px;
+    margin: 15px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .ok {
+    background: #e8f5e9;
+    border-left: 4px solid #2e7d32;
+    padding: 12px 16px;
+    margin: 15px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .caso { font-weight: bold; color: #1a3a5c; }
+  footer { color: #999; font-size: 12px; margin-top: 60px; border-top: 1px solid #ddd; padding-top: 15px; }
+  @media print {
+    body { margin: 20px; }
+    h2 { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Complessità e Ricorrenze</h1>
+<div class="subtitle">ASD Ca' Foscari · Corso Bercu 2022-23 · Sintesi pp. 1–49 · Obiettivo esame: 20–22/30</div>
+
+<!-- ==================== SINTESI PP. 1-33 ==================== -->
+<h2>0. Sintesi pp. 1–33 — Mappa Completa</h2>
+
+<h3>pp. 1–24 — Basi di complessità</h3>
+<p>La <strong>complessità</strong> misura il numero di operazioni elementari in funzione della dimensione n dell'input, ignorando costanti e hardware.</p>
+
+<table>
+  <tr><th>Notazione</th><th>Significato</th><th>Pensa a…</th></tr>
+  <tr><td><code>O(g)</code></td><td>cresce al massimo come g</td><td>"al massimo"</td></tr>
+  <tr><td><code>Ω(g)</code></td><td>cresce almeno come g</td><td>"almeno"</td></tr>
+  <tr><td><code>Θ(g)</code></td><td>cresce esattamente come g</td><td>"esattamente"</td></tr>
+</table>
+
+<p><strong>Ordine di crescita</strong> (dal più lento al più veloce):</p>
+<pre>1  &lt;  log n  &lt;  n  &lt;  n log n  &lt;  n²  &lt;  n³  &lt;  2ⁿ</pre>
+
+<p><strong>Calcolo su codice:</strong></p>
+<ul>
+  <li>Ciclo singolo <code>for i=1..n</code> → <strong>Θ(n)</strong></li>
+  <li>Ciclo doppio annidato → <strong>Θ(n²)</strong></li>
+  <li>Dimezzamento <code>i = i/2</code> → <strong>Θ(log n)</strong></li>
+  <li>Chiamata ricorsiva → scrivi ricorrenza e risolvi</li>
+</ul>
+
+<h3>pp. 25–28 — Teorema Master</h3>
+<p>Per ricorrenze <code>T(n) = a·T(n/b) + f(n)</code> con a≥1, b>1.</p>
+<ol>
+  <li>Calcola <strong>p = log<sub>b</sub>(a)</strong></li>
+  <li>Confronta f(n) con n<sup>p</sup></li>
+  <li>Applica il caso (vedi Sezione 4)</li>
+</ol>
+
+<div class="box">
+  <strong>I 3 casi in una frase:</strong><br>
+  Caso 1: vince la ricorsione → <code>Θ(n<sup>p</sup>)</code><br>
+  Caso 2: pari → aggiunge un log → <code>Θ(n<sup>p</sup> log n)</code><br>
+  Caso 3: vince il lavoro extra → <code>Θ(f(n))</code>
+</div>
+
+<p><strong>Esempi chiave da sapere a memoria:</strong></p>
+<pre>T(n) = 2T(n/2) + n      → p=1, f(n)=n=Θ(n¹)      → Caso 2 → Θ(n log n)   [Merge Sort]
+T(n) = 4T(n/2) + n      → p=2, f(n)=n=O(n^(2-1))  → Caso 1 → Θ(n²)
+T(n) = 4T(n/2) + n³     → p=2, f(n)=n³=Ω(n^(2+1)) → Caso 3 → Θ(n³)
+T(n) = 2T(n/2) + n log n → p=1, f(n)=n·log¹n       → Caso 2 esteso → Θ(n log² n)</pre>
+
+<h3>pp. 28–33 — Dimostrazione del Master Theorem</h3>
+<div class="warn">
+  <strong>⚠ Questa parte si salta</strong> (vedi piano di studio). Non viene quasi mai chiesta all'esame.<br>
+  L'esame chiede di <em>applicare</em> il teorema, non di dimostrarlo.<br><br>
+  <strong>Cosa c'è dentro (solo per sapere cosa stai saltando):</strong> si dimostra tramite l'albero di ricorsione — si espande T(n) livello per livello e si somma il costo totale. I 3 casi corrispondono a 3 comportamenti diversi della somma geometrica risultante.
+</div>
+
+<h3>Cosa devi saper fare dopo pp. 1–33</h3>
+<ol>
+  <li>Dato <code>T(n) = a·T(n/b) + f(n)</code> → calcolare p e dare la risposta Θ in meno di 2 minuti</li>
+  <li>Riconoscere quando il MT <strong>NON si applica</strong>: es. T(n) = T(n−1) + 1 (sottrazione, non divisione)</li>
+  <li>Ricordare che <code>T(n) = 2T(n/2) + n</code> = Merge Sort = <strong>Θ(n log n)</strong></li>
+</ol>
+
+<hr style="margin: 40px 0; border-color: #ddd;">
+
+<!-- ==================== SEZIONE 1 ==================== -->
+<h2>1. Notazioni Asintotiche — Dettaglio Completo</h2>
+
+<p>Descrivono come cresce il tempo di esecuzione al crescere di <em>n</em>, ignorando costanti e termini di ordine inferiore.</p>
+
+<table>
+  <tr><th>Notazione</th><th>Significato</th><th>Analogia</th><th>Definizione formale</th></tr>
+  <tr><td><code>O(g)</code></td><td>cresce <strong>al massimo</strong> come g</td><td>≤</td><td>∃ c, n₀ : f(n) ≤ c·g(n) per n ≥ n₀</td></tr>
+  <tr><td><code>Ω(g)</code></td><td>cresce <strong>almeno</strong> come g</td><td>≥</td><td>∃ c, n₀ : f(n) ≥ c·g(n) per n ≥ n₀</td></tr>
+  <tr><td><code>Θ(g)</code></td><td>cresce <strong>esattamente</strong> come g</td><td>=</td><td>∃ c₁,c₂,n₀ : c₁·g(n) ≤ f(n) ≤ c₂·g(n)</td></tr>
+  <tr><td><code>o(g)</code></td><td>cresce <strong>strettamente meno</strong> di g</td><td>&lt;</td><td>lim f(n)/g(n) = 0</td></tr>
+  <tr><td><code>ω(g)</code></td><td>cresce <strong>strettamente più</strong> di g</td><td>&gt;</td><td>lim f(n)/g(n) = ∞</td></tr>
+</table>
+
+<h3>Ordine di crescita (dal più lento al più veloce)</h3>
+<pre>Θ(1)  &lt;  Θ(log n)  &lt;  Θ(n)  &lt;  Θ(n log n)  &lt;  Θ(n²)  &lt;  Θ(n³)  &lt;  Θ(2ⁿ)  &lt;  Θ(n!)</pre>
+
+<h3>Regole pratiche</h3>
+<ul>
+  <li>Costanti si eliminano: <code>Θ(3n²) = Θ(n²)</code></li>
+  <li>Vince il termine dominante: <code>Θ(n² + n) = Θ(n²)</code></li>
+  <li>Somma: <code>O(f) + O(g) = O(max(f,g))</code></li>
+  <li>Prodotto: <code>O(f) · O(g) = O(f·g)</code></li>
+</ul>
+
+<!-- ==================== SEZIONE 2 ==================== -->
+<h2>2. Calcolo della Complessità sul Codice</h2>
+
+<table>
+  <tr><th>Pattern di codice</th><th>Complessità</th><th>Perché</th></tr>
+  <tr><td><code>for i = 0..n</code></td><td><code>Θ(n)</code></td><td>n iterazioni</td></tr>
+  <tr><td>Doppio ciclo annidato <code>0..n × 0..n</code></td><td><code>Θ(n²)</code></td><td>n × n iterazioni</td></tr>
+  <tr><td>Ciclo che dimezza: <code>i = i/2</code></td><td><code>Θ(log n)</code></td><td>dimezzi log₂n volte</td></tr>
+  <tr><td>Ciclo dipendente: <code>j = 0..i</code></td><td><code>Θ(n²)</code></td><td>0+1+…+(n-1) = n(n-1)/2</td></tr>
+  <tr><td>Ciclo triplo annidato</td><td><code>Θ(n³)</code></td><td>n × n × n</td></tr>
+  <tr><td>Chiamata ricorsiva</td><td>→ scrivi ricorrenza</td><td>risolvi con uno dei 4 metodi</td></tr>
+</table>
+
+<!-- ==================== SEZIONE 3 ==================== -->
+<h2>3. Ricorrenze — Struttura</h2>
+
+<p>Una ricorrenza descrive il costo di un algoritmo ricorsivo. Forma generale:</p>
+
+<pre>T(n) = a · T(n/b) + f(n)
+       ↑         ↑     ↑
+  n. sottoprobl  dim   costo extra
+                ridotta (divisione + ricombinazione)</pre>
+
+<div class="box">
+  <strong>Caso base sempre:</strong> T(1) = Θ(1)<br>
+  <strong>Esempio — Merge Sort:</strong> T(n) = 2T(n/2) + n → divide in 2, merge costa n
+</div>
+
+<!-- ==================== SEZIONE 4 ==================== -->
+<h2>4. Metodo 1 — Master Theorem (il più veloce)</h2>
+
+<h3>Quando si applica</h3>
+<p>Solo per <code>T(n) = a·T(n/b) + f(n)</code> con <strong>a ≥ 1, b > 1</strong>.<br>
+<strong>NON si applica</strong> se il secondo argomento è n−1, n−k (usa iterazione).</p>
+
+<h3>I 3 passi</h3>
+<ol>
+  <li>Identifica <strong>a, b, f(n)</strong></li>
+  <li>Calcola <strong>p = log<sub>b</sub>(a)</strong></li>
+  <li>Confronta f(n) con n<sup>p</sup> e applica il caso</li>
+</ol>
+
+<table>
+  <tr><th>Caso</th><th>Condizione</th><th>Risultato</th><th>Chi vince</th></tr>
+  <tr><td><span class="caso">Caso 1</span></td><td>f(n) = O(n<sup>p−ε</sup>) — f cresce MENO di n<sup>p</sup></td><td><code>T(n) = Θ(n<sup>p</sup>)</code></td><td>La ricorsione</td></tr>
+  <tr><td><span class="caso">Caso 2</span></td><td>f(n) = Θ(n<sup>p</sup>) — stessa crescita (k=0)</td><td><code>T(n) = Θ(n<sup>p</sup> · log n)</code></td><td>Pari → +log</td></tr>
+  <tr><td><span class="caso">Caso 2 esteso</span></td><td>f(n) = Θ(n<sup>p</sup> · log<sup>k</sup>n) con k ≥ 1</td><td><code>T(n) = Θ(n<sup>p</sup> · log<sup>k+1</sup>n)</code></td><td>Pari → +log</td></tr>
+  <tr><td><span class="caso">Caso 3</span></td><td>f(n) = Ω(n<sup>p+ε</sup>) — f cresce PIÙ di n<sup>p</sup></td><td><code>T(n) = Θ(f(n))</code></td><td>Il lavoro extra</td></tr>
+</table>
+
+<div class="warn">
+  <strong>⚠ Caso 3 — Condizione di regolarità:</strong> devi anche verificare che <code>a·f(n/b) ≤ c·f(n)</code> per qualche c &lt; 1 e n grande. Nella pratica quasi sempre vale — scrivila comunque all'esame.
+</div>
+
+<h3>Tabella esempi pronti</h3>
+<table>
+  <tr><th>Ricorrenza</th><th>a</th><th>b</th><th>p</th><th>f(n)</th><th>Caso</th><th>Risultato</th></tr>
+  <tr><td><code>T(n) = 2T(n/2) + n</code></td><td>2</td><td>2</td><td>1</td><td>n = Θ(n¹)</td><td>2</td><td><strong>Θ(n log n)</strong></td></tr>
+  <tr><td><code>T(n) = 4T(n/2) + n</code></td><td>4</td><td>2</td><td>2</td><td>n = O(n<sup>1</sup>)</td><td>1</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td><code>T(n) = 4T(n/2) + n³</code></td><td>4</td><td>2</td><td>2</td><td>n³ = Ω(n<sup>3</sup>)</td><td>3</td><td><strong>Θ(n³)</strong></td></tr>
+  <tr><td><code>T(n) = 4T(n/2) + n²</code></td><td>4</td><td>2</td><td>2</td><td>n² = Θ(n²)</td><td>2</td><td><strong>Θ(n² log n)</strong></td></tr>
+  <tr><td><code>T(n) = 2T(n/2) + n log n</code></td><td>2</td><td>2</td><td>1</td><td>n·log¹n</td><td>2 esteso</td><td><strong>Θ(n log² n)</strong></td></tr>
+  <tr><td><code>T(n) = 9T(n/3) + n</code></td><td>9</td><td>3</td><td>2</td><td>n = O(n<sup>1</sup>)</td><td>1</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td><code>T(n) = 8T(n/2) + n²</code></td><td>8</td><td>2</td><td>3</td><td>n² = O(n<sup>2</sup>)</td><td>1</td><td><strong>Θ(n³)</strong></td></tr>
+  <tr><td><code>T(n) = 2T(n/4) + √n</code></td><td>2</td><td>4</td><td>1/2</td><td>√n = Θ(n<sup>1/2</sup>)</td><td>2</td><td><strong>Θ(√n · log n)</strong></td></tr>
+  <tr><td><code>T(n) = 3T(n/3) + n log n</code></td><td>3</td><td>3</td><td>1</td><td>n·log¹n</td><td>2 esteso</td><td><strong>Θ(n log² n)</strong></td></tr>
+</table>
+
+<h3>Algoritmi noti e loro ricorrenza</h3>
+<table>
+  <tr><th>Algoritmo</th><th>Ricorrenza</th><th>Complessità</th></tr>
+  <tr><td>Merge Sort</td><td><code>T(n) = 2T(n/2) + n</code></td><td>Θ(n log n)</td></tr>
+  <tr><td>Binary Search</td><td><code>T(n) = T(n/2) + 1</code></td><td>Θ(log n)</td></tr>
+  <tr><td>Strassen</td><td><code>T(n) = 7T(n/2) + n²</code></td><td>Θ(n<sup>2.81</sup>)</td></tr>
+  <tr><td>QuickSort (medio)</td><td><code>T(n) = 2T(n/2) + n</code></td><td>Θ(n log n)</td></tr>
+</table>
+
+<!-- ==================== SEZIONE 5 ==================== -->
+<h2>5. Metodo 2 — Iterazione (Espansione)</h2>
+
+<p>Espandi la ricorrenza ripetutamente finché vedi uno schema, poi sommi.</p>
+
+<h3>Procedura</h3>
+<ol>
+  <li>Scrivi T(n) in termini di T(n/b) o T(n-k)</li>
+  <li>Sostituisci T(n/b) con la sua espansione</li>
+  <li>Ripeti k volte finché vedi il pattern</li>
+  <li>Esprimi in termini di k</li>
+  <li>Scegli k per arrivare al caso base</li>
+  <li>Sostituisci e semplifica</li>
+</ol>
+
+<h3>Esempio 1 — T(n) = 2T(n/2) + n (Merge Sort)</h3>
+<pre>T(n) = 2T(n/2) + n
+     = 2[2T(n/4) + n/2] + n      = 4T(n/4) + n + n
+     = 4[2T(n/8) + n/4] + 2n     = 8T(n/8) + n + n + n
+     = ...
+     = 2^k · T(n/2^k) + k·n
+
+Caso base: n/2^k = 1  →  k = log₂n
+
+T(n) = 2^(log n) · T(1) + n·log n
+     = n · 1 + n·log n
+     = <strong>Θ(n log n)</strong>  ✓</pre>
+
+<h3>Esempio 2 — T(n) = T(n−1) + 1 (MT non applicabile!)</h3>
+<pre>T(n) = T(n-1) + 1
+     = T(n-2) + 2
+     = T(n-3) + 3
+     = ...
+     = T(n-k) + k
+
+Caso base: n-k = 1  →  k = n-1
+
+T(n) = T(1) + (n-1) = n  →  <strong>Θ(n)</strong></pre>
+
+<h3>Esempio 3 — T(n) = T(n−1) + n</h3>
+<pre>T(n) = T(n-1) + n
+     = T(n-2) + (n-1) + n
+     = T(1) + 2 + 3 + ... + n
+     = 1 + n(n+1)/2 - 1
+     = <strong>Θ(n²)</strong></pre>
+
+<h3>Esempio 4 — T(n) = 2T(n−1) + 1</h3>
+<pre>T(n) = 2T(n-1) + 1
+     = 4T(n-2) + 2 + 1
+     = 8T(n-3) + 4 + 2 + 1
+     = 2^k · T(n-k) + (2^k - 1)
+
+Caso base: k = n-1
+
+T(n) = 2^(n-1) · T(1) + 2^(n-1) - 1  →  <strong>Θ(2ⁿ)</strong></pre>
+
+<h3>Esempio 5 — T(n) = T(n/2) + 1 (Binary Search)</h3>
+<pre>T(n) = T(n/2) + 1
+     = T(n/4) + 1 + 1
+     = T(n/2^k) + k
+
+k = log n  →  T(n) = T(1) + log n  =  <strong>Θ(log n)</strong></pre>
+
+<!-- ==================== SEZIONE 6 ==================== -->
+<h2>6. Metodo 3 — Albero di Ricorsione</h2>
+
+<p>Disegna l'albero delle chiamate ricorsive. Ogni nodo = una chiamata. Il costo di ogni nodo = il lavoro extra f(n) fatto in quella chiamata, escluse le chiamate figlie. Poi sommi tutto.</p>
+
+<h3>Procedura passo per passo</h3>
+<ol>
+  <li><strong>Disegna i primi livelli</strong> — espandi manualmente 2-3 livelli per vedere il pattern</li>
+  <li><strong>Calcola il costo per livello</strong> — n. nodi × f(dim. problema a quel livello)</li>
+  <li><strong>Trova l'altezza</strong> — risolvi n/b^k = 1 → k = log_b(n)</li>
+  <li><strong>Somma tutti i livelli</strong> — spesso è una serie geometrica</li>
+</ol>
+
+<h3>Struttura generale dell'albero</h3>
+<pre>Livello 0:           T(n)                        costo: f(n)
+                   / | ... \
+Livello 1:     a volte T(n/b)                    costo: a · f(n/b)
+              / | \  ... / | \
+Livello 2:   a² volte T(n/b²)                   costo: a² · f(n/b²)
+...
+Livello k:   a^k nodi da T(n/b^k)               costo: a^k · f(n/b^k)
+...
+Livello h:   foglie T(1)                         n. foglie = a^h = n^p
+
+Altezza albero: h = log_b(n)
+Numero foglie:  a^h = n^(log_b a) = n^p</pre>
+
+<div class="box">
+  <strong>Regola generale:</strong><br>
+  Costo totale = Σ (costo per livello) = Σ [ a^k · f(n/b^k) ] per k=0..h
+</div>
+
+<h3>Caso f(n) = 1 — i livelli crescono (serie geometrica)</h3>
+<p>Esempio: <code>T(n) = 3T(n/3) + 1</code></p>
+<pre>Livello 0:   1 nodo,  dim n,    f=1     → costo: 1
+Livello 1:   3 nodi,  dim n/3,  f=1     → costo: 3
+Livello 2:   9 nodi,  dim n/9,  f=1     → costo: 9
+...
+Livello k:   3^k nodi                   → costo: 3^k
+Livello log₃n: n foglie                 → costo: n</pre>
+<p>Somma totale = 1 + 3 + 9 + ... + n = serie geometrica = <strong>(3n−1)/2 = Θ(n)</strong></p>
+
+<h3>Caso f(n) = n — ogni livello costa uguale (moltiplicazione semplice)</h3>
+<p>Esempio: <code>T(n) = 3T(n/3) + n</code></p>
+<pre>Livello 0:   1 nodo,  dim n,    f=n     → costo: 1·n = n
+Livello 1:   3 nodi,  dim n/3,  f=n/3  → costo: 3·(n/3) = n
+Livello 2:   9 nodi,  dim n/9,  f=n/9  → costo: 9·(n/9) = n
+...
+Livello k:   3^k nodi da n/3^k          → costo: 3^k · (n/3^k) = n</pre>
+<p>Ogni livello costa <strong>n</strong>. Ci sono log₃n livelli → Totale = <strong>n · log₃n = Θ(n log n)</strong></p>
+
+<div class="box">
+  <strong>Differenza fondamentale:</strong><br>
+  f(n) = costante → livelli crescono → serie geometrica → Θ(n^p)<br>
+  f(n) = n → ogni livello costa uguale → moltiplicazione → Θ(n log n)
+</div>
+
+<h3>Esempio — T(n) = 2T(n/2) + n</h3>
+<pre>Livello 0:              n                 → costo livello: n
+Livello 1:          n/2   n/2             → costo livello: n
+Livello 2:       n/4 n/4 n/4 n/4         → costo livello: n
+...
+Livello log n:   n foglie da 1 ciascuna   → costo livello: n
+
+Totale: n · log n livelli = <strong>Θ(n log n)</strong>  ✓</pre>
+
+<h3>Esempio con due rami diversi — T(n) = T(n/3) + T(2n/3) + n</h3>
+<div class="box">Questo NON si risolve col Master Theorem (b diverso nei due rami). Si usa l'albero.</div>
+<pre>Livello 0:          n                            → n
+Livello 1:      n/3   2n/3                       → n/3 + 2n/3 = n
+Livello 2:   n/9  2n/9  2n/9  4n/9               → n/9+2n/9+2n/9+4n/9 = n
+...
+
+Ogni livello costa n.
+Ramo più corto: sempre ×1/3 → altezza log₃n
+Ramo più lungo: sempre ×2/3 → altezza log_{3/2}(n)
+
+Totale = n · log_{3/2}(n) = <strong>Θ(n log n)</strong></pre>
+
+<!-- ==================== SEZIONE 7 ==================== -->
+<h2>7. Metodo 4 — Sostituzione (Induzione)</h2>
+
+<p>Ipotizzi la forma della soluzione, poi la verifichi per induzione matematica.</p>
+
+<h3>Procedura</h3>
+<ol>
+  <li><strong>Indovina</strong> la soluzione (dal MT o dall'iterazione)</li>
+  <li><strong>Ipotesi induttiva:</strong> T(k) ≤ c·g(k) per ogni k &lt; n</li>
+  <li><strong>Sostituisci</strong> nella ricorrenza</li>
+  <li><strong>Verifica</strong> che T(n) ≤ c·g(n) per qualche c</li>
+</ol>
+
+<h3>Esempio — T(n) = 2T(n/2) + n, dimostra T(n) = O(n log n)</h3>
+<pre><strong>Ipotesi:</strong> T(n) ≤ c·n·log n
+
+T(n) = 2T(n/2) + n
+     ≤ 2 · [c·(n/2)·log(n/2)] + n     (per ipotesi induttiva)
+     = c·n·log(n/2) + n
+     = c·n·(log n − 1) + n
+     = c·n·log n − c·n + n
+     = c·n·log n − n(c − 1)
+     ≤ c·n·log n                        (vero se c ≥ 1)   ✓
+
+<strong>Conclusione:</strong> T(n) = O(n log n) per c ≥ 1</pre>
+
+<div class="warn">
+  <strong>⚠ Trappola comune:</strong> se l'ipotesi è T(n) ≤ c·n e trovi c·n + n = (c+1)·n — questo NON dimostra T(n) ≤ c·n!<br>
+  <strong>Soluzione:</strong> raffina l'ipotesi a T(n) ≤ c·n − d. La costante sottrattiva assorbe il termine extra.
+</div>
+
+<!-- ==================== SEZIONE 8 ==================== -->
+<h2>8. Quando Usare Quale Metodo</h2>
+
+<table>
+  <tr><th>Ricorrenza</th><th>Metodo</th><th>Perché</th></tr>
+  <tr><td><code>a·T(n/b) + f(n)</code> — forma standard</td><td><strong>Master Theorem</strong></td><td>Più veloce, meccanico, 2 minuti</td></tr>
+  <tr><td>Stessa forma, vuoi capire il perché</td><td><strong>Albero</strong> o <strong>Iterazione</strong></td><td>Più visivo e intuitivo</td></tr>
+  <tr><td><code>T(n-1) + f(n)</code> — sottrazione</td><td><strong>Iterazione</strong></td><td>MT non vale per n-k</td></tr>
+  <tr><td><code>T(n/3) + T(2n/3) + n</code> — due rami diversi</td><td><strong>Albero di ricorsione</strong></td><td>MT richiede stesso b</td></tr>
+  <tr><td>Vuoi dimostrare formalmente</td><td><strong>Sostituzione</strong></td><td>Rigore matematico</td></tr>
+</table>
+
+<!-- ==================== SEZIONE 9 ==================== -->
+<h2>9. Esercizi Risolti — Pattern da Memorizzare</h2>
+
+<h3>Serie A — Master Theorem diretto</h3>
+
+<div class="ok">
+  <strong>Es. 1:</strong> T(n) = 8T(n/2) + n²<br>
+  a=8, b=2, <strong>p = log₂8 = 3</strong>, f(n)=n²=O(n²) → n² = O(n^(3-1)) = O(n²) ✓ Caso 1<br>
+  → <strong>T(n) = Θ(n³)</strong>
+</div>
+
+<div class="ok">
+  <strong>Es. 2:</strong> T(n) = 2T(n/4) + √n<br>
+  a=2, b=4, <strong>p = log₄2 = 1/2</strong>, f(n)=√n=n^(1/2)=Θ(n^p) → Caso 2<br>
+  → <strong>T(n) = Θ(√n · log n)</strong>
+</div>
+
+<div class="ok">
+  <strong>Es. 3:</strong> T(n) = 3T(n/3) + n·log n<br>
+  a=3, b=3, <strong>p = log₃3 = 1</strong>, f(n)=n·log¹n = n^p·log¹n → Caso 2 esteso (k=1)<br>
+  → <strong>T(n) = Θ(n log² n)</strong>
+</div>
+
+<div class="ok">
+  <strong>Es. 4:</strong> T(n) = 2T(n/2) + n²<br>
+  a=2, b=2, <strong>p = 1</strong>, f(n)=n²=Ω(n^(1+1)) → Caso 3<br>
+  Regolarità: 2·(n/2)² = n²/2 ≤ (1/2)·n² ✓<br>
+  → <strong>T(n) = Θ(n²)</strong>
+</div>
+
+<h3>Serie B — Iterazione</h3>
+
+<div class="ok">
+  <strong>Es. 5:</strong> T(n) = T(n/2) + 1 → espansione k passi → T(n/2^k) + k → k=log n → <strong>Θ(log n)</strong>
+</div>
+
+<div class="ok">
+  <strong>Es. 6:</strong> T(n) = 2T(n-1) + 1 → 2^k·T(n-k) + (2^k-1) → k=n-1 → <strong>Θ(2ⁿ)</strong>
+</div>
+
+<!-- ==================== SEZIONE 10 ==================== -->
+<h2>10. Errori Tipici all'Esame</h2>
+
+<table>
+  <tr><th>Errore</th><th>Conseguenza</th><th>Come evitarlo</th></tr>
+  <tr><td>Calcolare log<sub>a</sub>(b) invece di log<sub>b</sub>(a)</td><td>Caso sbagliato → tutto sbagliato</td><td>Scrivi sempre <code>p = log_b(a)</code> esplicitamente</td></tr>
+  <tr><td>Non verificare regolarità nel Caso 3</td><td>−1 pt</td><td>Scrivi sempre <code>a·f(n/b) ≤ c·f(n)</code></td></tr>
+  <tr><td>Applicare MT a T(n) = T(n-1) + ...</td><td>Risposta errata</td><td>Controlla: secondo argomento è n/b? Se è n-k usa iterazione</td></tr>
+  <tr><td>Dimenticare il log nel Caso 2</td><td>−1 pt facile</td><td>Caso 2: si aggiunge SEMPRE un log</td></tr>
+  <tr><td>Sostituzione: ipotesi senza costante sottrattiva</td><td>Dimostrazione non chiude</td><td>Se non chiude, raffina a T(n) ≤ c·n − d</td></tr>
+</table>
+
+<!-- ==================== SEZIONE 11 ==================== -->
+<h2>11. Quick Reference — Numeri Utili</h2>
+
+<pre>log₂ 2 = 1      log₂ 4 = 2      log₂ 8 = 3      log₂ 16 = 4
+log₂ 3 ≈ 1.58   log₂ 7 ≈ 2.81
+log₃ 3 = 1      log₃ 9 = 2      log₄ 2 = 0.5    log₄ 16 = 2
+
+n^(1/2) = √n
+n^(log₂ 7) ≈ n^2.81   (Strassen — più veloce di Θ(n³))</pre>
+
+<!-- ==================== STRUTTURE DATI ==================== -->
+<h2>12. Strutture Dati Base — pp. 34–40</h2>
+
+<p>Strutture fondamentali per organizzare e accedere ai dati. Ogni struttura ha costi diversi per le operazioni base.</p>
+
+<h3>Array</h3>
+<p>Sequenza di elementi in memoria contigua. Accesso diretto tramite indice.</p>
+<table>
+  <tr><th>Operazione</th><th>Costo</th><th>Perché</th></tr>
+  <tr><td>Accesso A[i]</td><td><strong>Θ(1)</strong></td><td>Indirizzo = base + i·size, calcolo diretto</td></tr>
+  <tr><td>Ricerca (non ordinato)</td><td><strong>Θ(n)</strong></td><td>Devo scorrere tutto nel caso peggiore</td></tr>
+  <tr><td>Ricerca (ordinato, binary search)</td><td><strong>Θ(log n)</strong></td><td>Dimezza lo spazio ad ogni passo</td></tr>
+  <tr><td>Inserimento in posizione i</td><td><strong>Θ(n)</strong></td><td>Devo spostare tutti gli elementi dopo i</td></tr>
+  <tr><td>Cancellazione in posizione i</td><td><strong>Θ(n)</strong></td><td>Devo spostare tutti gli elementi dopo i</td></tr>
+</table>
+
+<h3>Lista Concatenata (Linked List)</h3>
+<p>Ogni nodo contiene il valore e un puntatore al nodo successivo. Non c'è accesso diretto.</p>
+<table>
+  <tr><th>Operazione</th><th>Lista semplice</th><th>Lista doppia</th></tr>
+  <tr><td>Accesso elemento i-esimo</td><td><strong>Θ(n)</strong></td><td><strong>Θ(n)</strong></td></tr>
+  <tr><td>Ricerca</td><td><strong>Θ(n)</strong></td><td><strong>Θ(n)</strong></td></tr>
+  <tr><td>Inserimento in testa</td><td><strong>Θ(1)</strong></td><td><strong>Θ(1)</strong></td></tr>
+  <tr><td>Inserimento dopo nodo x (noto)</td><td><strong>Θ(1)</strong></td><td><strong>Θ(1)</strong></td></tr>
+  <tr><td>Cancellazione nodo x (noto)</td><td><strong>Θ(n)</strong> — devo trovare il predecessore</td><td><strong>Θ(1)</strong> — ho il puntatore prev</td></tr>
+</table>
+
+<div class="box">
+  <strong>Differenza chiave array vs lista:</strong><br>
+  Array → accesso Θ(1), inserimento/cancellazione Θ(n)<br>
+  Lista → accesso Θ(n), inserimento/cancellazione Θ(1) se hai il puntatore
+</div>
+
+<h3>Stack (Pila)</h3>
+<p>Struttura LIFO — Last In, First Out. Si aggiunge e rimuove solo dalla cima.</p>
+<table>
+  <tr><th>Operazione</th><th>Costo</th></tr>
+  <tr><td>PUSH(x) — inserisci in cima</td><td><strong>Θ(1)</strong></td></tr>
+  <tr><td>POP() — rimuovi dalla cima</td><td><strong>Θ(1)</strong></td></tr>
+  <tr><td>TOP() — leggi la cima</td><td><strong>Θ(1)</strong></td></tr>
+</table>
+<p><strong>Usi tipici:</strong> gestione delle chiamate ricorsive (call stack), verifica parentesi bilanciate, DFS iterativo.</p>
+
+<h3>Coda (Queue)</h3>
+<p>Struttura FIFO — First In, First Out. Si inserisce in fondo, si rimuove dalla testa.</p>
+<table>
+  <tr><th>Operazione</th><th>Costo</th></tr>
+  <tr><td>ENQUEUE(x) — inserisci in fondo</td><td><strong>Θ(1)</strong></td></tr>
+  <tr><td>DEQUEUE() — rimuovi dalla testa</td><td><strong>Θ(1)</strong></td></tr>
+</table>
+<p><strong>Usi tipici:</strong> BFS sui grafi, gestione processi.</p>
+
+<h3>Tabella comparativa — dizionari</h3>
+<p>Un <strong>dizionario</strong> supporta: SEARCH, INSERT, DELETE. Costi a confronto:</p>
+<table>
+  <tr><th>Struttura</th><th>SEARCH</th><th>INSERT</th><th>DELETE</th></tr>
+  <tr><td>Array non ordinato</td><td>Θ(n)</td><td>Θ(1)</td><td>Θ(n)</td></tr>
+  <tr><td>Array ordinato</td><td>Θ(log n)</td><td>Θ(n)</td><td>Θ(n)</td></tr>
+  <tr><td>Lista non ordinata</td><td>Θ(n)</td><td>Θ(1)</td><td>Θ(n)</td></tr>
+  <tr><td>Lista ordinata</td><td>Θ(n)</td><td>Θ(n)</td><td>Θ(1)*</td></tr>
+  <tr><td>BST bilanciato</td><td>Θ(log n)</td><td>Θ(log n)</td><td>Θ(log n)</td></tr>
+  <tr><td>Hash Table</td><td>Θ(1) medio</td><td>Θ(1) medio</td><td>Θ(1) medio</td></tr>
+</table>
+<p><em>* se hai già il puntatore al nodo</em></p>
+
+<!-- ==================== ANALISI AMMORTIZZATA ==================== -->
+<h2>13. Analisi Ammortizzata — pp. 41–45</h2>
+
+<div class="warn">
+  <strong>⚠ Questa sezione si può saltare</strong> — compare in 0/20 esami analizzati. Leggi solo il concetto base, non approfondire.
+</div>
+
+<h3>Cos'è</h3>
+<p>L'analisi ammortizzata calcola il <strong>costo medio per operazione</strong> su una sequenza di n operazioni, anche quando alcune singole operazioni sono costose.</p>
+
+<p>Non è una media probabilistica — è una garanzia sul costo totale nel caso peggiore.</p>
+
+<div class="box">
+  <strong>Idea chiave:</strong> se faccio n operazioni e il costo totale è T, allora il costo ammortizzato per operazione è T/n — anche se alcune operazioni singole costano molto di più.
+</div>
+
+<h3>Esempio classico — Array dinamico (es. vector in C++)</h3>
+<p>Un array che raddoppia quando è pieno:</p>
+<ul>
+  <li>La maggior parte degli inserimenti costa <strong>Θ(1)</strong></li>
+  <li>Quando raddoppia, copia tutti gli n elementi → costa <strong>Θ(n)</strong></li>
+  <li>Ma il raddoppio avviene raramente (ogni n inserimenti circa)</li>
+</ul>
+<p>Costo totale per n inserimenti = Θ(n) → costo ammortizzato per inserimento = <strong>Θ(1)</strong></p>
+
+<h3>I 3 metodi (solo nomi — non approfondire)</h3>
+<table>
+  <tr><th>Metodo</th><th>Idea</th></tr>
+  <tr><td>Aggregazione</td><td>calcola costo totale di n operazioni, dividi per n</td></tr>
+  <tr><td>Accounting (crediti)</td><td>assegna crediti extra alle operazioni economiche per pagare quelle costose</td></tr>
+  <tr><td>Potenziale</td><td>usa una funzione di potenziale che "accumula" il costo delle operazioni future</td></tr>
+</table>
+
+<!-- ==================== ALBERI pp. 50-62 ==================== -->
+<h2>14. Alberi — pp. 50–62</h2>
+
+<div class="warn">
+  <strong>pp. 50–59 — teoria introduttiva:</strong> definizioni formali, altezza, profondità, proprietà. Non viene chiesta come esercizio. Leggi veloce (20 min) solo per capire il vocabolario.
+</div>
+
+<h3>Vocabolario essenziale (pp. 50–59)</h3>
+<table>
+  <tr><th>Termine</th><th>Significato</th></tr>
+  <tr><td>Radice</td><td>Nodo senza padre — il nodo in cima</td></tr>
+  <tr><td>Foglia</td><td>Nodo senza figli</td></tr>
+  <tr><td>Profondità di un nodo</td><td>Distanza dalla radice (radice = profondità 0)</td></tr>
+  <tr><td>Altezza di un nodo</td><td>Distanza dalla foglia più lontana sotto di lui</td></tr>
+  <tr><td>Altezza dell'albero</td><td>Altezza della radice = livelli totali − 1</td></tr>
+  <tr><td>Albero binario</td><td>Ogni nodo ha al massimo 2 figli (sx e dx)</td></tr>
+  <tr><td>Albero binario completo</td><td>Tutti i livelli pieni tranne eventualmente l'ultimo</td></tr>
+  <tr><td>Albero binario pieno</td><td>Ogni nodo ha 0 o 2 figli (mai 1)</td></tr>
+</table>
+
+<div class="box">
+  <strong>Proprietà importante:</strong> un albero binario completo di altezza h ha al massimo 2^(h+1) − 1 nodi e almeno 2^h nodi. Quindi h = Θ(log n).
+</div>
+
+<h3>Struttura nodo in C++ (da sapere a memoria)</h3>
+<pre>struct Node {
+    int key;
+    Node* left;
+    Node* right;
+};
+typedef Node* PNode;</pre>
+
+<!-- ==================== VISITE pp. 60-62 ==================== -->
+<h3>Le 4 Visite — pp. 60–62 (ALTA PRIORITÀ — chieste in Parte I)</h3>
+
+<p>Data la struttura, le visite si distinguono per l'<strong>ordine in cui si visita la radice</strong> rispetto ai sottoalberi.</p>
+
+<table>
+  <tr><th>Visita</th><th>Ordine</th><th>Schema ricorsivo</th></tr>
+  <tr><td><strong>Pre-order</strong></td><td>radice → sx → dx</td><td>visita(u), pre(sx), pre(dx)</td></tr>
+  <tr><td><strong>In-order</strong></td><td>sx → radice → dx</td><td>in(sx), visita(u), in(dx)</td></tr>
+  <tr><td><strong>Post-order</strong></td><td>sx → dx → radice</td><td>post(sx), post(dx), visita(u)</td></tr>
+  <tr><td><strong>BFS (livelli)</strong></td><td>livello per livello</td><td>usa una coda</td></tr>
+</table>
+
+<h3>Esempio su albero concreto</h3>
+<pre>        1
+       / \
+      2   3
+     / \
+    4   5</pre>
+
+<table>
+  <tr><th>Visita</th><th>Risultato</th></tr>
+  <tr><td>Pre-order</td><td>1, 2, 4, 5, 3</td></tr>
+  <tr><td>In-order</td><td>4, 2, 5, 1, 3</td></tr>
+  <tr><td>Post-order</td><td>4, 5, 2, 3, 1</td></tr>
+  <tr><td>BFS</td><td>1, 2, 3, 4, 5</td></tr>
+</table>
+
+<div class="box">
+  <strong>Regola mnemonica:</strong><br>
+  Pre = la radice viene <em>prima</em> dei figli<br>
+  In = la radice viene <em>in mezzo</em> ai figli<br>
+  Post = la radice viene <em>dopo</em> i figli
+</div>
+
+<div class="ok">
+  <strong>⭐ Fatto importante all'esame:</strong> In-order su un BST → chiavi in ordine <strong>crescente</strong>.<br>
+  Viene chiesto quasi sempre in Parte I come V/F o domanda diretta.
+</div>
+
+<h3>Codice C++ delle visite (da sapere a memoria)</h3>
+<pre>// Pre-order
+void preorder(PNode u) {
+    if (u == nullptr) return;
+    cout &lt;&lt; u-&gt;key;
+    preorder(u-&gt;left);
+    preorder(u-&gt;right);
+}
+
+// In-order
+void inorder(PNode u) {
+    if (u == nullptr) return;
+    inorder(u-&gt;left);
+    cout &lt;&lt; u-&gt;key;
+    inorder(u-&gt;right);
+}
+
+// Post-order
+void postorder(PNode u) {
+    if (u == nullptr) return;
+    postorder(u-&gt;left);
+    postorder(u-&gt;right);
+    cout &lt;&lt; u-&gt;key;
+}</pre>
+
+<div class="box">
+  <strong>Complessità di tutte le visite: Θ(n)</strong> — ogni nodo viene visitato esattamente una volta.
+</div>
+
+<h3>BFS — visita per livelli (usa una coda)</h3>
+<pre>void bfs(PNode radice) {
+    if (radice == nullptr) return;
+    queue&lt;PNode&gt; Q;
+    Q.push(radice);
+    while (!Q.empty()) {
+        PNode u = Q.front(); Q.pop();
+        cout &lt;&lt; u-&gt;key;
+        if (u-&gt;left)  Q.push(u-&gt;left);
+        if (u-&gt;right) Q.push(u-&gt;right);
+    }
+}</pre>
+
+<h3>Errori tipici all'esame sulle visite</h3>
+<table>
+  <tr><th>Errore</th><th>Come evitarlo</th></tr>
+  <tr><td>Confondere pre e post-order</td><td>Ricorda: pre = radice PRIMA, post = radice DOPO</td></tr>
+  <tr><td>Sbagliare l'ordine in-order su BST</td><td>In-order = sempre crescente su BST — verificalo</td></tr>
+  <tr><td>Dimenticare il caso base nullptr</td><td>Prima riga SEMPRE: <code>if (u == nullptr) return;</code></td></tr>
+  <tr><td>BFS senza coda</td><td>BFS richiede una coda — non si fa ricorsivamente</td></tr>
+</table>
+
+<!-- ==================== ESERCIZI ALBERI pp. 63-69 ==================== -->
+<h2>15. Esercizi d'Esame sugli Alberi — pp. 63–69</h2>
+
+<div class="ok">
+  <strong>⭐ ALTA PRIORITÀ:</strong> questi esercizi compaiono in 15/20 esami come esercizio di Parte II (6 pt). Il pattern ricorsivo è sempre lo stesso — imparalo meccanicamente.
+</div>
+
+<h3>Il Pattern Universale (p. 65)</h3>
+<p>Quasi tutti gli esercizi su alberi binari si riducono a questo schema:</p>
+<pre>int funzione(PNode u) {
+    if (u == nullptr) return /* caso base */;
+    int sx = funzione(u-&gt;left);
+    int dx = funzione(u-&gt;right);
+    return /* combina sx, dx, u-&gt;key */;
+}
+// Complessità: SEMPRE Θ(n) — ogni nodo visitato una volta</pre>
+
+<div class="box">
+  <strong>Varianti tipiche da memorizzare:</strong><br>
+  Conta nodi: <code>return 1 + f(sx) + f(dx)</code><br>
+  Altezza: <code>return 1 + max(f(sx), f(dx))</code><br>
+  Somma chiavi: <code>return u-&gt;key + f(sx) + f(dx)</code><br>
+  Conta nodi &gt; k: <code>return (u-&gt;key &gt; k ? 1 : 0) + f(sx,k) + f(dx,k)</code>
+</div>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- 10.1 Nodi Centrali -->
+<h3>Es. 10.1 — Nodi Centrali (pp. 63–64)</h3>
+<p><strong>Definizione:</strong> un nodo è <em>centrale</em> se il numero di foglie del suo sottoalbero = somma delle chiavi nel cammino dalla radice a quel nodo.</p>
+<p><strong>Approccio:</strong> serve propagare <em>due</em> informazioni verso l'alto: il conteggio dei nodi centrali e il numero di foglie del sottoalbero. Si usa una funzione ausiliaria con parametri aggiuntivi.</p>
+
+<pre>int contaCentrali(PNode u) {
+    int numf;
+    return contaCentraliAux(u, 0, numf);
+}
+
+int contaCentraliAux(PNode u, int sum, int&amp; numf) {
+    if (u == nullptr) { numf = 0; return 0; }
+
+    if (u-&gt;left == nullptr &amp;&amp; u-&gt;right == nullptr) {
+        numf = 1;  // foglia: 1 foglia nel sottoalbero
+        return (sum + u-&gt;key == 1) ? 1 : 0;  // è centrale?
+    }
+
+    int numfsx, numfdx, csx, cdx;
+    csx = contaCentraliAux(u-&gt;left,  sum + u-&gt;key, numfsx);
+    cdx = contaCentraliAux(u-&gt;right, sum + u-&gt;key, numfdx);
+    numf = numfsx + numfdx;
+    int nodic = csx + cdx;
+    if (numf == sum + u-&gt;key) nodic++;
+    return nodic;
+}</pre>
+
+<table>
+  <tr><th>Complessità</th><th>Motivo</th></tr>
+  <tr><td><strong>Θ(n)</strong></td><td>Ogni nodo visitato esattamente una volta. Algoritmo ottimale: non si può fare di meno perché bisogna leggere tutti i nodi.</td></tr>
+</table>
+
+<div class="box">
+  <strong>Punto c dell'esercizio:</strong> per restituire l'insieme (non solo il conteggio) si usa una lista con puntatore alla coda. Si concatena direttamente senza copiare → rimane Θ(n).
+</div>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- 10.2 Cammino Terminabile -->
+<h3>Es. 10.2 — Cammino Terminabile / 3-Bilanciato (pp. 65–66)</h3>
+<p><strong>Definizione:</strong> un cammino è <em>terminabile</em> se l'ultimo nodo ha almeno un figlio NIL. L'albero è <em>3-bilanciato</em> se tutti i cammini terminabili dalla radice hanno lunghezze che differiscono al più di 3.</p>
+<p><strong>Strategia:</strong> trova il cammino terminabile più corto e più lungo. Se max − min ≤ 3 → è 3-bilanciato.</p>
+
+<pre>bool tre_bil(PNode u) {
+    int min_val, max_val;
+    tre_bilAux(u, min_val, max_val);
+    return (max_val - min_val &lt;= 3);
+}
+
+void tre_bilAux(PNode u, int&amp; min_val, int&amp; max_val) {
+    if (u == nullptr) {
+        min_val = -1;  // ← CHIAVE: nullptr restituisce -1
+        max_val = -1;  // così le foglie ricevono 0 dopo il +1
+        return;
+    }
+    int minsx, maxsx, mindx, maxdx;
+    tre_bilAux(u-&gt;left,  minsx, maxsx);
+    tre_bilAux(u-&gt;right, mindx, maxdx);
+    min_val = (minsx &lt;= mindx ? minsx : mindx) + 1;
+    max_val = (maxsx &gt;= maxdx ? maxsx : maxdx) + 1;
+}</pre>
+
+<div class="warn">
+  <strong>⚠ Perché nullptr restituisce -1?</strong><br>
+  Una foglia ha entrambi i figli nullptr. Quando si chiama l'aux su nullptr si ottiene -1.
+  Poi la foglia fa: min = max = min(-1, -1) + 1 = <strong>0</strong>.<br>
+  Questo conta correttamente il numero di <em>archi</em> nel cammino (non i nodi).
+  Se si usasse 0 per nullptr, le foglie otterrebbero 1 invece di 0 — sbagliato.
+</div>
+
+<table>
+  <tr><th>Complessità</th><th>Ricorrenza</th></tr>
+  <tr><td><strong>Θ(n)</strong></td><td>T(n) = T(k) + T(n−k−1) + c — la solita ricorrenza degli algoritmi di visita</td></tr>
+</table>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- 10.3 Stampa Livello -->
+<h3>Es. 10.3 — Stampa Livello (pp. 66–67)</h3>
+<p><strong>Problema:</strong> dato un intero k &gt; 0, stampare le chiavi dei nodi al livello k (da sinistra verso destra).</p>
+<p><strong>Idea:</strong> scendi nell'albero decrementando k ad ogni livello. Quando k == 0, sei esattamente al livello cercato → stampa.</p>
+
+<pre>void stampaLivello(PNode u, int k) {
+    if (u != nullptr) {
+        if (k == 0) {
+            cout &lt;&lt; u-&gt;key;
+        } else {
+            stampaLivello(u-&gt;left,  k - 1);
+            stampaLivello(u-&gt;right, k - 1);
+        }
+    }
+}</pre>
+
+<h3>Analisi complessità — DUPLICE risposta (punto chiave all'esame)</h3>
+
+<table>
+  <tr><th>Parametro</th><th>Ricorrenza</th><th>Risultato</th><th>Perché</th></tr>
+  <tr>
+    <td><strong>In funzione di k</strong></td>
+    <td>T(k) = 2T(k−1) + c</td>
+    <td><strong>Θ(2<sup>k</sup>)</strong></td>
+    <td>Albero delle ricorsioni: k livelli, ogni livello raddoppia i nodi → serie geometrica con ragione 2</td>
+  </tr>
+  <tr>
+    <td><strong>In funzione di n</strong></td>
+    <td>T(n) = T(n<sub>sx</sub>) + T(n−n<sub>sx</sub>−1) + c</td>
+    <td><strong>O(n)</strong></td>
+    <td>Non si visitano più di n nodi. Non è Θ(n) perché se k è piccolo si visitano solo 2^k nodi</td>
+  </tr>
+</table>
+
+<div class="box">
+  <strong>Punto chiave per l'esame:</strong><br>
+  La stessa funzione ha complessità <strong>esponenziale in k</strong> ma <strong>lineare in n</strong>.<br>
+  La complessità cambia a seconda di quale parametro usi come "dimensione del problema".
+</div>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- 10.4 Raddoppia Valori -->
+<h3>Es. 10.4 — Raddoppia Valori sui Livelli Pari (p. 68)</h3>
+<p><strong>Problema:</strong> albero generale con struttura <em>figlio sinistro – fratello destro</em> (<code>left_child</code>, <code>right_sib</code>). Raddoppia le chiavi sui livelli pari (radice = livello 0).</p>
+
+<pre>struct NodeG { int key; NodeG* left_child; NodeG* right_sib; };
+typedef NodeG* PNodeG;
+
+void trasforma(PNodeG u) {
+    PNodeG iter;
+    if (u != nullptr) {
+        u-&gt;key = u-&gt;key * 2;     // sono a un livello pari → raddoppia
+        trasforma(u-&gt;right_sib);  // i fratelli sono sullo stesso livello → stesso trattamento
+
+        iter = u-&gt;left_child;    // scendi ai figli (livello dispari → non raddoppiare)
+        while (iter != nullptr) {
+            trasforma(iter-&gt;left_child);  // nipoti = livello pari → ricomincia il ciclo
+            iter = iter-&gt;right_sib;
+        }
+    }
+}</pre>
+
+<div class="box">
+  <strong>Logica dell'algoritmo:</strong>
+  <ul>
+    <li>Chiamando <code>trasforma(radice)</code>, si assume di essere a un livello pari → raddoppia</li>
+    <li><code>trasforma(u-&gt;right_sib)</code>: i fratelli sono allo stesso livello → stesso trattamento</li>
+    <li>Il while scende ai figli (livello dispari) e poi chiama trasforma sui <em>nipoti</em> (<code>iter-&gt;left_child</code>), che sono di nuovo a un livello pari</li>
+  </ul>
+</div>
+
+<table>
+  <tr><th>Complessità</th><th>Motivo</th></tr>
+  <tr><td><strong>Θ(n)</strong></td><td>Ogni nodo viene visitato esattamente una volta (il while scorre i figli, trasforma ricorre sui nipoti)</td></tr>
+</table>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- 10.5 Discendenti Stesso Colore -->
+<h3>Es. 10.5 — Discendenti dello Stesso Colore (p. 69)</h3>
+<p><strong>Problema:</strong> albero binario con nodi colorati 'b' (bianco) o 'n' (nero). Contare i nodi che hanno uguale numero di discendenti bianchi e neri. <em>Un nodo è discendente di sé stesso.</em></p>
+
+<pre>struct Node { char c; Node* left; Node* right; };
+typedef Node* PNode;
+
+int discSameColor(PNode root) {
+    int count = 0, bianchi = 0, neri = 0;
+    sameColorAux(root, count, bianchi, neri);
+    return count;
+}
+
+void sameColorAux(PNode u, int&amp; count, int&amp; bianchi, int&amp; neri) {
+    if (u) {
+        int bsx = 0, nsx = 0, bdx = 0, ndx = 0;
+        sameColorAux(u-&gt;left,  count, bsx, nsx);
+        sameColorAux(u-&gt;right, count, bdx, ndx);
+        bianchi = bsx + bdx + (u-&gt;c == 'b');  // conta sé stesso
+        neri    = nsx + ndx + (u-&gt;c == 'n');
+        if (bianchi == neri) count++;
+    }
+}</pre>
+
+<div class="box">
+  <strong>Punto chiave:</strong> "un nodo è discendente di sé stesso" → ogni nodo conta sé stesso nel totale bianchi/neri del suo sottoalbero. Per questo si somma <code>(u-&gt;c == 'b')</code> al ritorno.
+</div>
+
+<table>
+  <tr><th>Complessità</th><th>Motivo</th></tr>
+  <tr><td><strong>Θ(n)</strong></td><td>Ogni nodo visitato una volta. Algoritmo ottimale.</td></tr>
+</table>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- Riepilogo pattern -->
+<h3>Riepilogo — Pattern da Portare all'Esame</h3>
+
+<table>
+  <tr><th>Esercizio</th><th>Struttura</th><th>Variabile aggiuntiva propagata</th><th>Complessità</th></tr>
+  <tr><td>10.1 Nodi centrali</td><td>Binaria</td><td>sum (cammino), numf (foglie)</td><td>Θ(n)</td></tr>
+  <tr><td>10.2 3-bilanciato</td><td>Binaria</td><td>min, max (per riferimento)</td><td>Θ(n)</td></tr>
+  <tr><td>10.3 Stampa livello</td><td>Binaria</td><td>k (parametro valore)</td><td>Θ(2<sup>k</sup>) in k, O(n) in n</td></tr>
+  <tr><td>10.4 Raddoppia livelli pari</td><td>Generale (left_child/right_sib)</td><td>nessuna — la parità è implicita nella chiamata</td><td>Θ(n)</td></tr>
+  <tr><td>10.5 Stesso colore</td><td>Binaria</td><td>bianchi, neri (per riferimento)</td><td>Θ(n)</td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regola d'oro per gli esercizi sugli alberi all'esame:</strong><br>
+  1. Scrivi sempre <code>if (u == nullptr) return …</code> come prima riga<br>
+  2. Chiedi prima al nodo sinistro, poi al destro<br>
+  3. Combina i risultati e restituisci<br>
+  4. Complessità: quasi sempre <strong>Θ(n)</strong> perché si visita ogni nodo una volta<br>
+  5. Eccezione: <code>stampaLivello</code> è Θ(2<sup>k</sup>) in funzione di k
+</div>
+
+<!-- ==================== BST pp. 70-85 ==================== -->
+<h2>16. BST — Alberi Binari di Ricerca — pp. 70–85</h2>
+
+<div class="ok">
+  <strong>⭐ ALTA PRIORITÀ:</strong> BST compare in 9/20 esami (6+2 pt). Devi saper costruire, visitare e cancellare nodi in modo meccanico. In-order su BST = chiavi ordinate crescenti — chiesto spesso in Parte I (2 pt).
+</div>
+
+<h3>Proprietà BST (p. 70)</h3>
+<p>Per ogni nodo x: <strong>chiavi nel sottoalbero sinistro ≤ x.key ≤ chiavi nel sottoalbero destro</strong></p>
+<ul>
+  <li>Visita <strong>in-order</strong> → chiavi in ordine non-decrescente (fondamentale!)</li>
+  <li>BST bilanciato: h = O(log n) → tutte le operazioni O(log n)</li>
+  <li>BST sbilanciato (degenere): h = O(n) → tutte le operazioni O(n) nel caso peggiore</li>
+</ul>
+
+<pre>struct Node {
+    int key;
+    Node* left;
+    Node* right;
+    Node* parent;
+};
+// Proprietà: left-&gt;key &lt;= key &lt;= right-&gt;key (per ogni nodo)</pre>
+
+<h3>Operazioni — tutte O(h)</h3>
+
+<h3>Tree_search (p. 71)</h3>
+<pre>Node* Tree_search(Node* x, int k) {
+    if (x == nullptr || x-&gt;key == k)
+        return x;
+    if (k &lt; x-&gt;key)
+        return Tree_search(x-&gt;left, k);
+    else
+        return Tree_search(x-&gt;right, k);
+}
+// Segue il percorso dalla radice: sx se k &lt; nodo, dx se k &gt; nodo
+// Complessità: O(h)</pre>
+
+<h3>Tree_minimum / Tree_maximum (p. 72)</h3>
+<pre>Node* Tree_minimum(Node* x) {
+    while (x-&gt;left != nullptr)
+        x = x-&gt;left;
+    return x;  // scendi sempre a sinistra
+}
+
+Node* Tree_maximum(Node* x) {
+    while (x-&gt;right != nullptr)
+        x = x-&gt;right;
+    return x;  // scendi sempre a destra
+}
+// Complessità: O(h)</pre>
+
+<h3>Tree_successor / Tree_predecessor (p. 73)</h3>
+<pre>Node* Tree_successor(Node* x) {
+    if (x-&gt;right != nullptr)
+        return Tree_minimum(x-&gt;right);  // minimo del sottoalbero destro
+    Node* y = x-&gt;parent;
+    while (y != nullptr &amp;&amp; x == y-&gt;right) {
+        x = y;
+        y = y-&gt;parent;
+    }
+    return y;  // sali finché sei figlio sinistro del padre
+}
+// Complessità: O(h)</pre>
+
+<div class="box">
+  <strong>Trucco esame — Tree_successor in parole:</strong><br>
+  1. Se x ha figlio destro → successor = <code>Tree_minimum(x.right)</code><br>
+  2. Altrimenti → sali verso la radice finché sei figlio <em>sinistro</em> del padre. Quel padre è il successor.
+</div>
+
+<h3>Tree_insert (p. 74)</h3>
+<pre>void Tree_insert(Tree* T, Node* z) {
+    Node* y = nullptr;
+    Node* x = T-&gt;root;
+    while (x != nullptr) {
+        y = x;
+        if (z-&gt;key &lt; x-&gt;key) x = x-&gt;left;
+        else x = x-&gt;right;
+    }
+    z-&gt;parent = y;
+    if (y == nullptr) T-&gt;root = z;
+    else if (z-&gt;key &lt; y-&gt;key) y-&gt;left = z;
+    else y-&gt;right = z;
+}
+// Come search, scendi fino a NIL poi inserisci
+// Complessità: O(h)</pre>
+
+<h3>Transplant + Tree_delete (pp. 75-77)</h3>
+<pre>// Transplant: sostituisce sottoalbero u con sottoalbero v — O(1)
+void Transplant(Tree* T, Node* u, Node* v) {
+    if (u-&gt;parent == nullptr) T-&gt;root = v;
+    else if (u == u-&gt;parent-&gt;left) u-&gt;parent-&gt;left = v;
+    else u-&gt;parent-&gt;right = v;
+    if (v != nullptr) v-&gt;parent = u-&gt;parent;
+}
+
+void Tree_delete(Tree* T, Node* z) {
+    if (z-&gt;left == nullptr)
+        Transplant(T, z, z-&gt;right);        // caso 1: niente figlio sx
+    else if (z-&gt;right == nullptr)
+        Transplant(T, z, z-&gt;left);         // caso 2: niente figlio dx
+    else {
+        Node* y = Tree_minimum(z-&gt;right);  // successor di z
+        if (y-&gt;parent != z) {
+            Transplant(T, y, y-&gt;right);
+            y-&gt;right = z-&gt;right;
+            y-&gt;right-&gt;parent = y;
+        }
+        Transplant(T, z, y);
+        y-&gt;left = z-&gt;left;
+        y-&gt;left-&gt;parent = y;
+    }
+}
+// Complessità: O(h)</pre>
+
+<div class="box">
+  <strong>Tree_delete — i 3 casi:</strong><br>
+  1. z ha solo figlio dx (o nessuno) → solleva il figlio dx al posto di z<br>
+  2. z ha solo figlio sx → solleva il figlio sx al posto di z<br>
+  3. z ha entrambi i figli → trova successor y = Tree_minimum(z.right), sostituisci z con y (e gestisci il figlio dx di y)
+</div>
+
+<h3>buildBST vs buildBSTott (pp. 78-79)</h3>
+<table>
+  <tr><th>Metodo</th><th>Input</th><th>Algoritmo</th><th>Altezza risultante</th><th>Complessità</th></tr>
+  <tr><td><strong>buildBST</strong></td><td>Array ordinato A[1..n]</td><td>Insert sequenziale (A[1], A[2], ..., A[n])</td><td>h = n−1 (degenere)</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td><strong>buildBSTott</strong></td><td>Array ordinato A[1..n]</td><td>Insert dal centro: A[n/2], poi ricorsione sx e dx</td><td>h = Θ(log n) (bilanciato)</td><td><strong>Θ(n)</strong></td></tr>
+</table>
+
+<p><strong>buildBST è Θ(n²)</strong> perché la i-esima inserzione percorre un percorso di lunghezza i (albero degenere): 1 + 2 + ... + n = n(n+1)/2 = Θ(n²).</p>
+<p><strong>buildBSTott è Θ(n)</strong>: T(n) = 2·T(n/2) + 1 → Master Theorem Caso 1 (p=1, f(n)=1=O(n^0)) → Θ(n).</p>
+
+<pre>// buildBSTott — inserisce dal centro per bilanciare
+void buildBSTott(Tree* T, int* A, int lo, int hi) {
+    if (lo &gt; hi) return;
+    int mid = (lo + hi) / 2;
+    Tree_insert(T, new Node(A[mid]));
+    buildBSTott(T, A, lo, mid - 1);
+    buildBSTott(T, A, mid + 1, hi);
+}
+// Ricorrenza: T(n) = 2T(n/2) + 1 → Θ(n)</pre>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<!-- Esercizi Cap. 12 -->
+<h2>17. Esercizi d'Esame su BST — pp. 81–85</h2>
+
+<div class="ok">
+  <strong>⭐ Pattern chiave:</strong> su BST gli esercizi usano <code>Tree_minimum</code> + catena di <code>Tree_successor</code> per scorrere tutti gli n nodi in ordine crescente in Θ(n) — non serve visita ricorsiva, è iterativo!
+</div>
+
+<h3>Es. 12.1 — Conta nodi distinti (p. 81)</h3>
+<p><em>Dato un BST T con possibili duplicati, contare i nodi con chiavi distinte.</em></p>
+
+<pre>int contaDistinti(Tree* T) {
+    if (T-&gt;root == nullptr) return 0;
+    int count = 1;
+    Node* curr = Tree_minimum(T-&gt;root);
+    while (true) {
+        Node* next = Tree_successor(curr);
+        if (next == nullptr) break;
+        if (next-&gt;key != curr-&gt;key) count++;
+        curr = next;
+    }
+    return count;
+}
+// Tree_minimum: O(h) — poi n-1 chiamate Tree_successor: O(n) totale
+// Complessità TOTALE: Θ(n)</pre>
+
+<table>
+  <tr><th>Passo</th><th>Complessità</th><th>Perché</th></tr>
+  <tr><td>Tree_minimum</td><td>O(h)</td><td>Scende al nodo più a sinistra</td></tr>
+  <tr><td>n−1 × Tree_successor</td><td>Θ(n) ammortizzato</td><td>Ogni arco visitato al più 2 volte (amortizzazione)</td></tr>
+  <tr><td><strong>Totale</strong></td><td><strong>Θ(n)</strong></td><td></td></tr>
+</table>
+
+<h3>Es. 12.2 — Elimina chiavi > k (p. 82)</h3>
+<p><em>Dato un BST T e un valore k, eliminare tutti i nodi con chiave strettamente maggiore di k.</em></p>
+
+<pre>void eliminaMaggiori(Tree* T, Node* x, int k) {
+    if (x == nullptr) return;
+    if (x-&gt;key &gt; k) {
+        eliminaMaggiori(T, x-&gt;left, k);  // parte sx potrebbe avere chiavi ≤ k
+        Tree_delete(T, x);                // cancella x (dopo aver esplorato sx)
+        // non visitare x-&gt;right: sono tutti &gt; k (proprietà BST)
+    } else {
+        eliminaMaggiori(T, x-&gt;right, k); // parte dx potrebbe avere chiavi &gt; k
+    }
+}
+// Complessità: O(h) per trovare il percorso + O(n) per le cancellazioni
+// Caso peggiore: Θ(n) se si cancellano molti nodi</pre>
+
+<div class="warn">
+  <strong>Attenzione all'ordine di visita:</strong> quando x.key &gt; k, prima visita il sottoalbero sinistro (potrebbe avere nodi ≤ k da mantenere), poi elimina x. Non serve visitare il sottoalbero destro (proprietà BST garantisce che tutti siano &gt; k).
+</div>
+
+<h3>Es. 12.3 — Verifica condizione K ∧ K+2 → K+1 (p. 84)</h3>
+<p><em>Dato un BST T, verificare se vale: per ogni coppia di chiavi K e K+2 in T, anche K+1 è in T.</em></p>
+
+<pre>bool checkCondition(Tree* T) {
+    if (T-&gt;root == nullptr) return true;
+    Node* curr = Tree_minimum(T-&gt;root);
+    while (curr != nullptr) {
+        Node* next = Tree_successor(curr);
+        if (next == nullptr) break;
+        Node* nextnext = Tree_successor(next);
+        if (nextnext != nullptr &amp;&amp; nextnext-&gt;key == curr-&gt;key + 2) {
+            // abbiamo K e K+2 — verifica che K+1 = next
+            if (next-&gt;key != curr-&gt;key + 1) return false;
+        }
+        curr = next;
+    }
+    return true;
+}
+// Scansione in-order con Tree_minimum + catena successor: Θ(n)
+// Ogni nodo visitato una volta</pre>
+
+<table>
+  <tr><th>Esercizio</th><th>Tecnica</th><th>Complessità</th></tr>
+  <tr><td>12.1 Conta distinti</td><td>Min + catena successor, confronto con precedente</td><td>Θ(n)</td></tr>
+  <tr><td>12.2 Elimina &gt; k</td><td>Ricorsione usando proprietà BST (non visitare dx se x &gt; k)</td><td>O(n) caso peggiore</td></tr>
+  <tr><td>12.3 Check K∧K+2→K+1</td><td>Min + catena successor, finestra di 3 nodi consecutivi</td><td>Θ(n)</td></tr>
+</table>
+
+<h3>Riepilogo Complessità BST</h3>
+<table>
+  <tr><th>Operazione</th><th>BST bilanciato (h=Θ(log n))</th><th>BST sbilanciato (h=Θ(n))</th></tr>
+  <tr><td>Tree_search</td><td>O(log n)</td><td>O(n)</td></tr>
+  <tr><td>Tree_minimum / Maximum</td><td>O(log n)</td><td>O(n)</td></tr>
+  <tr><td>Tree_successor</td><td>O(log n)</td><td>O(n)</td></tr>
+  <tr><td>Tree_insert</td><td>O(log n)</td><td>O(n)</td></tr>
+  <tr><td>Tree_delete</td><td>O(log n)</td><td>O(n)</td></tr>
+  <tr><td>buildBST (da array ordinato)</td><td colspan="2"><strong>Θ(n²)</strong> — sempre, indipendentemente dal bilanciamento</td></tr>
+  <tr><td>buildBSTott (da array ordinato)</td><td colspan="2"><strong>Θ(n)</strong> — costruisce albero bilanciato</td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regole d'oro BST per l'esame:</strong><br>
+  1. <strong>In-order visita BST → chiavi ordinate crescenti</strong> (chiesto in Parte I, vale 2 pt)<br>
+  2. Successor senza figlio dx → <em>sali finché sei figlio sinistro</em><br>
+  3. buildBST da array ordinato = Θ(n²) — l'albero degenera in lista<br>
+  4. buildBSTott = Θ(n) — inserisci dal centro, T(n) = 2T(n/2)+1 = Θ(n)<br>
+  5. Esercizi su BST: <strong>usa Min + catena Successor</strong>, non ricorsione — è più efficiente e più semplice da scrivere
+</div>
+
+<!-- SEZIONE 13: CENNI ULTERIORI ALBERI DI RICERCA -->
+<h2>13. Cenni ad ulteriori alberi di ricerca (pp. 86–87) <span class="priority bassa">BASSA · 1/20 esami</span></h2>
+
+<div class="warn">
+  <strong>Nota esame:</strong> Queste strutture compaiono raramente. Studiare solo se rimane tempo dopo aver consolidato BST, Heap, Hash e grafi. Per l'obiettivo 20–22/30 <strong>si possono saltare</strong>.
+</div>
+
+<h3>13.1 Alberi AVL</h3>
+<p>BST bilanciati con un'informazione aggiuntiva per nodo: il <strong>fattore di bilanciamento</strong> (differenza tra altezza sottoalbero sx e dx).</p>
+<ul>
+  <li>In ogni nodo: |fattore di bilanciamento| ≤ 1</li>
+  <li>Inserimento e cancellazione richiedono <strong>rotazioni</strong> per mantenere il bilanciamento</li>
+  <li>Garantiscono h = O(log n) → tutte le operazioni BST in O(log n)</li>
+</ul>
+
+<h3>13.2 B-Alberi</h3>
+<p>Alberi di ricerca bilanciati di grado minimo t (t ≥ 2). Usati nei database e file system (ottimizzati per I/O su disco).</p>
+<p><strong>Proprietà principali:</strong></p>
+<ul>
+  <li>Tutte le foglie alla stessa profondità</li>
+  <li>Ogni nodo v (tranne radice) ha t−1 ≤ K(v) ≤ 2t−1 chiavi ordinate</li>
+  <li>La radice ha almeno 1 e al più 2t−1 chiavi</li>
+  <li>Ogni nodo interno v ha K(v)+1 figli</li>
+</ul>
+
+<h3>13.3 Alberi Rossi e Neri (Red-Black Tree)</h3>
+<p>BST con un bit di colore (rosso/nero) per nodo. Vincolando l'alternanza dei colori si garantisce:</p>
+<ul>
+  <li>Il cammino più lungo è al massimo il <strong>doppio</strong> del più corto</li>
+  <li>Albero bilanciato → tutte le operazioni in O(log n)</li>
+  <li>Inserimento e cancellazione: O(log n) con al più 3 rotazioni</li>
+</ul>
+
+<table>
+  <tr><th>Struttura</th><th>Bilanciamento</th><th>Operazioni</th><th>Nota</th></tr>
+  <tr><td>BST normale</td><td>No (h = O(n) worst)</td><td>O(h)</td><td>Degenera su input ordinato</td></tr>
+  <tr><td>AVL</td><td>Sì, stretto (|fattore| ≤ 1)</td><td>O(log n)</td><td>Più rotazioni di RB</td></tr>
+  <tr><td>B-Albero</td><td>Sì, per altezza</td><td>O(log n)</td><td>Ottimizzato per disco</td></tr>
+  <tr><td>Red-Black</td><td>Sì, approssimato</td><td>O(log n)</td><td>Usato in std::map C++</td></tr>
+</table>
+
+<!-- SEZIONE 18: HEAP -->
+<h2>18. Heap (pp. 105–117) <span class="priority alta">ALTA · 13/20 esami</span></h2>
+
+<div class="ok">
+  <strong>⭐ Trappola d'esame:</strong> BUILD-MAX-HEAP è <strong>Θ(n)</strong>, NON Θ(n log n). Se scrivi n log n perdi il punto.
+</div>
+
+<h3>Definizione e Struttura</h3>
+<p>Un <strong>max-heap</strong> è un albero binario quasi-completo (tutti i livelli pieni tranne l'ultimo, riempito da sinistra) memorizzato in un array <em>A</em> con due attributi:</p>
+<ul>
+  <li><code>A.length</code> — dimensione totale dell'array</li>
+  <li><code>A.heap_size</code> — numero di elementi nel heap (≤ A.length)</li>
+</ul>
+
+<p><strong>Formule posizionali (array 1-based):</strong></p>
+<pre>PARENT(i)  = ⌊i/2⌋
+LEFT(i)    = 2i
+RIGHT(i)   = 2i+1</pre>
+
+<p><strong>Proprietà max-heap:</strong> A[PARENT(i)] ≥ A[i] per ogni nodo i ≠ radice.<br>
+→ Il massimo è sempre in A[1] (la radice).</p>
+
+<h3>MAX-HEAPIFY — O(log n)</h3>
+<p>Corregge una <em>singola violazione</em> della proprietà heap al nodo i, assumendo che i sottoalberi LEFT(i) e RIGHT(i) siano già max-heap validi.</p>
+
+<pre>MAX-HEAPIFY(A, i):
+  l = LEFT(i)     // = 2i
+  r = RIGHT(i)    // = 2i+1
+  largest = i
+
+  se l ≤ A.heap_size e A[l] > A[largest]:
+    largest = l
+  se r ≤ A.heap_size e A[r] > A[largest]:
+    largest = r
+
+  se largest ≠ i:
+    scambia A[i] ↔ A[largest]
+    MAX-HEAPIFY(A, largest)   // ricorsione verso il basso</pre>
+
+<p><strong>Complessità:</strong> O(h) = O(log n) — scende al massimo per tutta l'altezza dell'albero.</p>
+
+<h3>BUILD-MAX-HEAP — Θ(n)</h3>
+<p>Trasforma un array arbitrario in un max-heap chiamando MAX-HEAPIFY su ogni nodo interno (i nodi da ⌊n/2⌋ a 1, in ordine decrescente). I nodi da ⌊n/2⌋+1 a n sono già foglie — nessuna violazione possibile.</p>
+
+<pre>BUILD-MAX-HEAP(A):
+  A.heap_size = A.length
+  per i = ⌊A.length/2⌋ scendendo fino a 1:
+    MAX-HEAPIFY(A, i)</pre>
+
+<div class="warn">
+  <strong>Perché Θ(n) e NON Θ(n log n)?</strong><br>
+  Intuitivamente: la maggior parte dei nodi è vicina alle foglie, quindi MAX-HEAPIFY su di loro costa O(1) o O(2).<br>
+  Formalmente: si usa una somma telescopica. I nodi ad altezza h sono al più ⌈n/2^(h+1)⌉, e costano O(h) ciascuno:<br><br>
+  <code>T(n) = Σ(h=0..log n) ⌈n/2^(h+1)⌉ · O(h) = O(n · Σ(h=0..∞) h/2^h) = O(n · 2) = Θ(n)</code>
+</div>
+
+<h3>HEAPSORT — O(n log n)</h3>
+<p>Idea: costruisci il max-heap, poi estrai ripetutamente il massimo mettendolo in fondo all'array.</p>
+
+<pre>HEAPSORT(A):
+  BUILD-MAX-HEAP(A)                          // Θ(n)
+  per i = A.length scendendo fino a 2:
+    scambia A[1] ↔ A[i]                      // metti il max in posizione i
+    A.heap_size = A.heap_size - 1            // escludi l'ultimo dal heap
+    MAX-HEAPIFY(A, 1)                        // ripristina il heap</pre>
+
+<table>
+  <tr><th>Fase</th><th>Costo</th></tr>
+  <tr><td>BUILD-MAX-HEAP</td><td>Θ(n)</td></tr>
+  <tr><td>n−1 chiamate a MAX-HEAPIFY</td><td>O(n log n)</td></tr>
+  <tr><td><strong>HEAPSORT totale</strong></td><td><strong>O(n log n)</strong></td></tr>
+</table>
+
+<p>HEAPSORT non usa memoria extra (in-place). Svantaggio: non è stabile.</p>
+
+<h3>Priority Queue — Operazioni (pp. 114–117)</h3>
+<p>Un max-heap implementa una coda con priorità (max-priority queue). Operazioni principali:</p>
+
+<pre>HEAP-MAXIMUM(A):                             // O(1)
+  return A[1]
+
+HEAP-EXTRACT-MAX(A):                         // O(log n)
+  se A.heap_size &lt; 1: errore "heap vuoto"
+  max = A[1]
+  A[1] = A[A.heap_size]
+  A.heap_size = A.heap_size - 1
+  MAX-HEAPIFY(A, 1)
+  return max
+
+HEAP-INCREASE-KEY(A, i, key):               // O(log n)
+  se key &lt; A[i]: errore "nuova chiave minore"
+  A[i] = key
+  // bolla verso l'alto finché la proprietà è rispettata
+  mentre i > 1 e A[PARENT(i)] &lt; A[i]:
+    scambia A[i] ↔ A[PARENT(i)]
+    i = PARENT(i)
+
+MAX-HEAP-INSERT(A, key):                    // O(log n)
+  A.heap_size = A.heap_size + 1
+  A[A.heap_size] = -∞
+  HEAP-INCREASE-KEY(A, A.heap_size, key)</pre>
+
+<h3>Esercizi d'Esame (pp. 118–119)</h3>
+
+<h4>heap_delete(A, i) — O(log n)</h4>
+<p>Cancella l'elemento in posizione i da un max-heap.</p>
+<pre>HEAP-DELETE(A, i):
+  HEAP-INCREASE-KEY(A, i, +∞)               // porta i in cima
+  HEAP-EXTRACT-MAX(A)                        // estrai la radice</pre>
+<p>Alternativa equivalente: sostituisci A[i] con l'ultimo elemento, riduci heap_size, poi MAX-HEAPIFY(A, i) — ma gestisci il caso in cui il nuovo valore sia maggiore del padre (serve anche bolla su).</p>
+
+<h4>Trovare il minimo in un max-heap</h4>
+<p>Il minimo si trova <em>necessariamente tra le foglie</em> (posizioni da ⌊n/2⌋+1 a n). Scan lineare delle foglie: <strong>Θ(n)</strong>.</p>
+<pre>HEAP-MINIMUM(A):
+  min = A[⌊A.heap_size/2⌋ + 1]
+  per i = ⌊A.heap_size/2⌋ + 2 fino a A.heap_size:
+    se A[i] &lt; min: min = A[i]
+  return min</pre>
+<p>Non puoi fare di meglio di Θ(n) — le foglie non sono ordinate tra loro.</p>
+
+<h3>Riepilogo Complessità Heap</h3>
+<table>
+  <tr><th>Operazione</th><th>Complessità</th><th>Note</th></tr>
+  <tr><td>MAX-HEAPIFY</td><td>O(log n)</td><td>Scende per l'altezza h</td></tr>
+  <tr><td><strong>BUILD-MAX-HEAP</strong></td><td><strong>Θ(n)</strong></td><td>NON Θ(n log n) — somma telescopica</td></tr>
+  <tr><td>HEAPSORT</td><td>O(n log n)</td><td>In-place, non stabile</td></tr>
+  <tr><td>HEAP-MAXIMUM</td><td>O(1)</td><td>A[1]</td></tr>
+  <tr><td>HEAP-EXTRACT-MAX</td><td>O(log n)</td><td>Radice + MAX-HEAPIFY</td></tr>
+  <tr><td>HEAP-INCREASE-KEY</td><td>O(log n)</td><td>Bolla verso l'alto</td></tr>
+  <tr><td>MAX-HEAP-INSERT</td><td>O(log n)</td><td>Insert −∞ poi INCREASE-KEY</td></tr>
+  <tr><td>HEAP-DELETE</td><td>O(log n)</td><td>INCREASE-KEY(+∞) + EXTRACT-MAX</td></tr>
+  <tr><td>HEAP-MINIMUM</td><td>Θ(n)</td><td>Scan foglie (⌊n/2⌋+1 ... n)</td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regole d'oro Heap per l'esame:</strong><br>
+  1. <strong>BUILD-MAX-HEAP = Θ(n)</strong> — mai scrivere n log n<br>
+  2. Formule: PARENT=⌊i/2⌋, LEFT=2i, RIGHT=2i+1 (array 1-based)<br>
+  3. HEAPSORT = BUILD-MAX-HEAP + n−1 EXTRACT-MAX = Θ(n) + O(n log n) = <strong>O(n log n)</strong><br>
+  4. Minimo in max-heap → scan foglie = <strong>Θ(n)</strong>, non O(1)<br>
+  5. heap_delete = INCREASE-KEY(+∞) + EXTRACT-MAX = <strong>O(log n)</strong>
+</div>
+
+<!-- ==================== ORDINAMENTI ==================== -->
+<h2>19. Limite inferiore degli ordinamenti per confronto</h2>
+
+<p>Tutti gli algoritmi che <em>usano i confronti</em> tra elementi hanno un limite inferiore invalicabile:</p>
+
+<div class="box"><strong>Teorema:</strong> Qualsiasi algoritmo di ordinamento per confronti richiede <strong>Ω(n log n)</strong> confronti nel caso peggiore.</div>
+
+<p>La dimostrazione usa gli <strong>alberi di decisione</strong>: un albero binario in cui ogni nodo interno è un confronto a<sub>i</sub> ≤ a<sub>j</sub>, e ogni foglia è una permutazione dell'array ordinato. Devono esserci ≥ n! foglie, e un albero binario di altezza h ha al più 2<sup>h</sup> foglie:</p>
+
+<pre>n! ≤ 2^h  →  h ≥ log(n!) ≥ n·log(n/e) = Ω(n log n)</pre>
+
+<div class="ok"><strong>Corollario:</strong> Heap Sort e Merge Sort sono <strong>asintoticamente ottimali</strong>: il loro O(n log n) coincide con il limite inferiore Ω(n log n).</div>
+
+<!-- ==================== INSERTION SORT ==================== -->
+<h2>20. Insertion Sort (pp. 88–91)</h2>
+
+<p>Algoritmo incrementale: mantiene la parte sinistra ordinata, inserisce ogni elemento nella posizione corretta scorrendo a ritroso.</p>
+
+<pre>Insertion_Sort(A):
+  for j = 2 to A.length:
+    key = A[j]
+    i = j - 1
+    while i > 0 and A[i] > key:
+      A[i+1] = A[i]
+      i = i - 1
+    A[i+1] = key</pre>
+
+<table>
+  <tr><th>Caso</th><th>Complessità</th><th>Quando</th></tr>
+  <tr><td><strong>Peggiore</strong></td><td><strong>Θ(n²)</strong></td><td>Array ordinato al contrario — ogni elemento confrontato con tutti i precedenti</td></tr>
+</table>
+
+<p><strong>Vantaggi:</strong> in loco, stabile, ottimo per input piccoli o quasi ordinati.<br>
+<strong>Svantaggi:</strong> Θ(n²) rende inutilizzabile su array grandi.</p>
+
+<!-- ==================== MERGE SORT ==================== -->
+<h2>21. Merge Sort (pp. 92–94)</h2>
+
+<p>Algoritmo <strong>Divide et Impera</strong>: divide l'array a metà, ordina ricorsivamente, fonde i due sottoarray ordinati.</p>
+
+<pre>Mergesort(A, p, r):                    // chiamata iniziale: Mergesort(A, 1, n)
+  if p &lt; r:
+    q = ⌊(p+r)/2⌋
+    Mergesort(A, p, q)
+    Mergesort(A, q+1, r)
+    Merge(A, p, q, r)
+
+Merge(A, p, q, r):
+  n1 = q - p + 1;  n2 = r - q
+  crea L[1..n1+1] e R[1..n2+1]
+  for i = 1 to n1: L[i] = A[p+i-1]
+  for j = 1 to n2: R[j] = A[q+j]
+  L[n1+1] = ∞;  R[n2+1] = ∞          // sentinelle
+  i = 1;  j = 1
+  for k = p to r:
+    if L[i] ≤ R[j]: A[k] = L[i];  i++
+    else:            A[k] = R[j];  j++</pre>
+
+<p>Merge scorre tutti gli n = r-p+1 elementi una volta → <strong>Θ(n)</strong>.</p>
+
+<p>Ricorrenza: <code>T(n) = 2T(n/2) + Θ(n)</code> → Master Theorem Caso 2 (a=2, b=2, p=1) → <strong>T(n) = Θ(n log n)</strong></p>
+
+<div class="box">
+  <strong>Invariante Merge:</strong> all'inizio di ogni iterazione k, A[p..k-1] contiene ordinati i k-p elementi più piccoli di L e R. L[i] e R[j] sono i più piccoli non ancora copiati.
+</div>
+
+<table>
+  <tr><th>Tutti i casi</th><th>Spazio</th><th>In loco</th><th>Stabile</th></tr>
+  <tr><td><strong>Θ(n log n)</strong></td><td>O(n)</td><td>✗</td><td>✓</td></tr>
+</table>
+
+<div class="warn">
+  <strong>Ottimizzazione:</strong> per sottoarray piccoli (5–25 elementi) usare Insertion Sort come caso base.
+</div>
+
+<!-- ==================== QUICK SORT ==================== -->
+<h2>22. Quick Sort (pp. 95–104)</h2>
+
+<p>Algoritmo <strong>Divide et Impera in loco</strong>: sceglie un <strong>pivot</strong>, partiziona l'array (elementi ≤ pivot a sinistra, > pivot a destra), ordina ricorsivamente le due parti.</p>
+
+<pre>Quicksort(A, p, r):
+  if p &lt; r:
+    q = Partition(A, p, r)
+    Quicksort(A, p, q-1)
+    Quicksort(A, q+1, r)
+
+Partition(A, p, r):
+  x = A[r]            // pivot = ultimo elemento
+  i = p - 1
+  for j = p to r-1:
+    if A[j] ≤ x:
+      i = i + 1
+      scambia A[i] e A[j]
+  scambia A[i+1] e A[r]
+  return i + 1        // posizione finale del pivot</pre>
+
+<p>Partition: una passata → <strong>Θ(n)</strong>.</p>
+
+<p><strong>Invariante Partition:</strong> ∀k ∈ [p..i] → A[k] ≤ x; ∀k ∈ [i+1..j-1] → A[k] &gt; x.</p>
+
+<table>
+  <tr><th>Caso</th><th>Ricorrenza</th><th>Complessità</th><th>Quando</th></tr>
+  <tr><td><strong>Peggiore</strong></td><td>T(n) = T(n-1) + Θ(n)</td><td><strong>Θ(n²)</strong></td><td>Array già ordinato, pivot sempre min o max</td></tr>
+  <tr><td><strong>Migliore</strong></td><td>T(n) = 2T(n/2) + Θ(n)</td><td><strong>Θ(n log n)</strong></td><td>Partizionamento sempre bilanciato</td></tr>
+  <tr><td><strong>Medio</strong></td><td>T(n) = T(αn) + T((1-α)n) + Θ(n)</td><td><strong>Θ(n log n)</strong></td><td>Qualsiasi proporzione costante α</td></tr>
+</table>
+
+<h3>Quick Sort Randomizzato</h3>
+<pre>Randomized_Partition(A, p, r):
+  i = Random(p, r)
+  scambia A[i] e A[r]
+  return Partition(A, p, r)</pre>
+
+<div class="ok">
+  <strong>Pivot casuale:</strong> nessun input porta sempre al caso peggiore · tempo medio O(n log n) su qualsiasi input.
+</div>
+
+<table>
+  <tr><th>Caso medio/migliore</th><th>Caso peggiore</th><th>Spazio</th><th>In loco</th><th>Stabile</th></tr>
+  <tr><td>Θ(n log n)</td><td><strong>Θ(n²)</strong></td><td>O(log n) stack</td><td>✓</td><td>✗</td></tr>
+</table>
+
+<!-- ==================== CONFRONTO ORDINAMENTI ==================== -->
+<h2>23. Confronto ordinamenti per confronto</h2>
+
+<table>
+  <tr><th>Algoritmo</th><th>Caso migliore</th><th>Caso medio</th><th>Caso peggiore</th><th>Spazio</th><th>In loco</th><th>Stabile</th></tr>
+  <tr><td>Insertion Sort</td><td>Θ(n)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Merge Sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>O(n)</td><td>✗</td><td>✓</td></tr>
+  <tr><td>Quick Sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n²)</td><td>O(log n)</td><td>✓</td><td>✗</td></tr>
+  <tr><td>Heap Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>✓</td><td>✗</td></tr>
+</table>
+
+<!-- ==================== ORDINAMENTI LINEARI ==================== -->
+<h2>24. Ordinamenti lineari (pp. 126–139)</h2>
+
+<p>Non usano confronti → possono battere il limite Ω(n log n) sfruttando assunzioni sull'input.</p>
+
+<h3>24.1 Counting Sort (pp. 130–132)</h3>
+
+<p><strong>Assunzione:</strong> n interi nell'intervallo <code>[0, k]</code>.</p>
+
+<pre>Counting_Sort(A, B, n, k):
+  C[0..k] = 0
+  for j = 1 to n: C[A[j]]++          // conta occorrenze
+
+  for i = 1 to k: C[i] = C[i] + C[i-1]  // somme prefisse: C[i] = quanti ≤ i
+
+  for j = n down to 1:               // scorre al contrario → stabilità
+    B[C[A[j]]] = A[j]
+    C[A[j]]--</pre>
+
+<table>
+  <tr><th>Fase</th><th>Costo</th></tr>
+  <tr><td>Init C</td><td>Θ(k)</td></tr>
+  <tr><td>Conta occorrenze</td><td>Θ(n)</td></tr>
+  <tr><td>Somme prefisse</td><td>Θ(k)</td></tr>
+  <tr><td>Costruisce output</td><td>Θ(n)</td></tr>
+  <tr><td><strong>Totale</strong></td><td><strong>Θ(n + k)</strong> → se k=O(n): <strong>Θ(n)</strong></td></tr>
+</table>
+
+<div class="ok">
+  <strong>Perché scorrere A al contrario?</strong> Garantisce la <strong>stabilità</strong>: elementi con la stessa chiave mantengono l'ordine relativo. Fondamentale quando Counting Sort è subroutine di Radix Sort.
+</div>
+
+<div class="warn">
+  <strong>Errore tipico:</strong> usare k = max(A) senza verificare che sia O(n). Se max è n² o n³ la complessità non è più lineare.
+</div>
+
+<h3>24.2 Radix Sort (pp. 133–139)</h3>
+
+<p><strong>Assunzione:</strong> n numeri con d cifre in base qualsiasi. Ordina dalla cifra <em>meno</em> significativa alla <em>più</em> significativa usando un algoritmo stabile (tipicamente Counting Sort) per ogni cifra.</p>
+
+<pre>Radix_Sort(A, d):
+  for i = 1 to d:
+    ordina stabilmente A sulla cifra i</pre>
+
+<p><strong>Perché dalla meno significativa (LSD)?</strong> La stabilità garantisce che ordinando sulla cifra i+1, i pareggi siano risolti correttamente dall'ordine già stabilito sulla cifra i.</p>
+
+<p>Complessità con k valori per cifra: <code>T = Θ(d · (n + k))</code> → se d, k costanti: <strong>Θ(n)</strong>.</p>
+
+<h4>Esempio d'esame — ordinare n interi in [0, n⁴-1] in O(n)</h4>
+<p>Counting Sort diretto: k = n⁴ → Θ(n⁴). Soluzione: base n → 4 cifre (d=4, k=n):</p>
+<pre>T = Θ(4 · (n + n)) = Θ(n)</pre>
+
+<table>
+  <tr><th>Algoritmo</th><th>Complessità</th><th>Spazio</th><th>Assunzione</th></tr>
+  <tr><td>Counting Sort</td><td>Θ(n + k)</td><td>Θ(k)</td><td>Interi in [0, k], k = O(n)</td></tr>
+  <tr><td>Radix Sort</td><td>Θ(d(n+k))</td><td>Θ(n+k)</td><td>d cifre in base k</td></tr>
+</table>
+
+<!-- ==================== ERRORI TIPICI ORDINAMENTI ==================== -->
+<h2>25. Errori tipici all'esame — Ordinamenti</h2>
+
+<table>
+  <tr><th>Errore</th><th>Correzione</th></tr>
+  <tr><td>Build_Max_Heap = Θ(n log n)</td><td>È Θ(n) — somma telescopica</td></tr>
+  <tr><td>Quick Sort sempre O(n log n)</td><td>Caso peggiore Θ(n²) — array ordinato + pivot ultimo</td></tr>
+  <tr><td>Merge Sort in loco</td><td>NON è in loco: usa O(n) spazio ausiliario</td></tr>
+  <tr><td>Counting Sort k = max(A) senza verifica</td><td>k deve essere O(n), altrimenti non è lineare</td></tr>
+  <tr><td>Radix Sort dalla cifra più significativa</td><td>Radix Sort parte dalla MENO significativa (LSD)</td></tr>
+  <tr><td>Quick Sort stabile</td><td>Quick Sort NON è stabile</td></tr>
+  <tr><td>Merge Sort non ottimale</td><td>Θ(n log n) = limite inferiore → è ottimale</td></tr>
+</table>
+
+<!-- ==================== HASH TABLE ==================== -->
+<h2>26. Hash Table (pp. 140–159) <span style="color:#2e7d32;font-size:13px;font-weight:normal;">ALTA · 10/20 esami</span></h2>
+
+<p>Una hash table trasforma una chiave <code>k</code> in un indice tramite una <strong>funzione hash</strong> <code>h(k)</code>. Accesso medio <strong>O(1)</strong> invece di O(n).</p>
+
+<h3>Problema — Collisioni</h3>
+<p>Due chiavi diverse possono produrre lo stesso indice. Si gestisce con due strategie principali:</p>
+
+<table>
+  <tr><th>Strategia</th><th>Idea</th><th>SEARCH medio</th><th>SEARCH peggiore</th></tr>
+  <tr><td><strong>Chaining</strong> (liste di trabocco)</td><td>Ogni slot contiene una lista. Collisione → aggiungi in testa.</td><td>O(1)</td><td>O(n)</td></tr>
+  <tr><td><strong>Open Addressing</strong></td><td>Tutti gli elementi stanno nell'array. Collisione → cerca un altro slot con una sequenza di ispezione.</td><td>O(1)</td><td>O(n)</td></tr>
+</table>
+
+<h3>Fattore di carico</h3>
+<div class="box">
+  <code>α = n / m</code> dove n = numero di elementi, m = dimensione tabella.<br>
+  Con chaining: SEARCH medio = <strong>Θ(1 + α)</strong>. Se α = O(1) → Θ(1).<br>
+  Con open addressing: α deve essere &lt; 1 (tabella non piena).
+</div>
+
+<h3>Open Addressing — 3 varianti</h3>
+
+<table>
+  <tr><th>Variante</th><th>Formula</th><th>Problema</th></tr>
+  <tr><td>Ispezione lineare</td><td><code>h(k,i) = (h(k) + i) mod m</code></td><td>Clustering primario — sequenze lunghe di slot occupati</td></tr>
+  <tr><td>Ispezione quadratica</td><td><code>h(k,i) = (h(k) + c₁i + c₂i²) mod m</code></td><td>Clustering secondario — stessa sequenza se stesso h(k)</td></tr>
+  <tr><td><strong>Doppio hashing</strong></td><td><code>h(k,i) = (h₁(k) + i·h₂(k)) mod m</code></td><td>Nessun clustering — <strong>migliore in pratica</strong></td></tr>
+</table>
+
+<h3>Doppio Hashing — Pattern Meccanico (quello che chiede l'esame)</h3>
+
+<div class="box">
+  <strong>Formula da memorizzare:</strong><br>
+  <code>h(k, i) = ( h₁(k) + i · h₂(k) ) mod m</code><br><br>
+  <code>h₁(k) = k mod m</code><br>
+  <code>h₂(k) = 1 + (k mod (m-2))</code><br><br>
+  <em>i = numero del tentativo: 0, 1, 2, ...</em><br>
+  Perché <code>m-2</code> in h₂? Per garantire h₂(k) ≠ 0 e che la sequenza copra tutti gli slot.
+</div>
+
+<h3>Procedura per inserire con doppio hashing</h3>
+<ol>
+  <li>Calcola h₁(k) e h₂(k)</li>
+  <li>i=0: posizione = (h₁(k) + 0·h₂(k)) mod m = h₁(k)</li>
+  <li>Se occupata, i=1: posizione = (h₁(k) + h₂(k)) mod m</li>
+  <li>Continua con i=2, 3, ... finché trovi uno slot libero</li>
+</ol>
+
+<h3>Simulazione d'esame — inserisci 10, 22, 31, 4, 15 con m=11</h3>
+<p><code>h₁(k) = k mod 11</code> &nbsp;&nbsp; <code>h₂(k) = 1 + (k mod 9)</code></p>
+
+<table>
+  <tr><th>k</th><th>h₁(k)</th><th>h₂(k)</th><th>i=0</th><th>i=1</th><th>Slot finale</th></tr>
+  <tr><td>10</td><td>10</td><td>1+(10 mod 9)=2</td><td>10 libero</td><td>—</td><td><strong>10</strong></td></tr>
+  <tr><td>22</td><td>0</td><td>1+(22 mod 9)=5</td><td>0 libero</td><td>—</td><td><strong>0</strong></td></tr>
+  <tr><td>31</td><td>9</td><td>1+(31 mod 9)=5</td><td>9 libero</td><td>—</td><td><strong>9</strong></td></tr>
+  <tr><td>4</td><td>4</td><td>1+(4 mod 9)=5</td><td>4 libero</td><td>—</td><td><strong>4</strong></td></tr>
+  <tr><td>15</td><td>4</td><td>1+(15 mod 9)=7</td><td>4 occupato!</td><td>(4+7) mod 11 = 0 occupato!</td><td>i=2: (4+14) mod 11 = <strong>7</strong></td></tr>
+</table>
+
+<div class="warn">
+  <strong>Errori tipici all'esame:</strong><br>
+  · Usare <code>m</code> invece di <code>m-2</code> (o <code>m-1</code>) in h₂ → loop infinito possibile<br>
+  · Dimenticare il <code>mod m</code> ad ogni tentativo<br>
+  · Non incrementare i dopo ogni collisione
+</div>
+
+<h3>Complessità Hash Table</h3>
+<table>
+  <tr><th>Operazione</th><th>Caso medio</th><th>Caso peggiore</th></tr>
+  <tr><td>SEARCH</td><td><strong>O(1)</strong></td><td>O(n)</td></tr>
+  <tr><td>INSERT</td><td><strong>O(1)</strong></td><td>O(n)</td></tr>
+  <tr><td>DELETE</td><td><strong>O(1)</strong></td><td>O(n)</td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regole d'oro Hash Table per l'esame:</strong><br>
+  1. Formula doppio hashing: <code>h(k,i) = (h₁(k) + i·h₂(k)) mod m</code><br>
+  2. <code>h₂(k) = 1 + (k mod (m-2))</code> — mai dimenticare il +1<br>
+  3. Mostra SEMPRE la tabella con h₁, h₂, tentativo e slot finale<br>
+  4. Fattore di carico α = n/m → se α &gt; 1 con open addressing è impossibile inserire<br>
+  5. Complessità media O(1) — ma O(n) caso peggiore (tutti nello stesso slot)
+</div>
+
+<!-- ==================== PROGRAMMAZIONE DINAMICA ==================== -->
+<h2>27. Programmazione Dinamica (pp. 160–176) <span style="color:#2e7d32;font-size:13px;font-weight:normal;">MEDIA · 4/20 esami</span></h2>
+
+<p>Si applica quando un problema si riduce a sottoproblemi che <strong>si sovrappongono</strong> (non indipendenti). Si risolve ogni sottoproblema una volta sola e si memorizza il risultato.</p>
+
+<div class="box">
+  <strong>Due condizioni per applicare la PD:</strong><br>
+  1. <strong>Sottostruttura ottima</strong> — la soluzione ottima è combinazione di soluzioni ottime dei sottoproblemi<br>
+  2. <strong>Sottoproblemi ripetuti</strong> — lo stesso sottoproblema viene richiesto più volte
+</div>
+
+<h3>Top-Down vs Bottom-Up</h3>
+<table>
+  <tr><th></th><th>Top-Down (Memoization)</th><th>Bottom-Up</th></tr>
+  <tr><td>Approccio</td><td>Ricorsione + tabella per non ricalcolare</td><td>Risolvi prima i sottoproblemi piccoli, poi i grandi</td></tr>
+  <tr><td>Quando è preferibile</td><td>Se servono solo <em>alcuni</em> sottoproblemi</td><td>Se servono <em>tutti</em> i sottoproblemi</td></tr>
+  <tr><td>Overhead</td><td>Chiamate ricorsive</td><td>Nessuno</td></tr>
+</table>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>Come rispondere all'esame — Template</h3>
+<div class="ok">
+  <strong>Struttura standard richiesta dal prof:</strong><br>
+  1. "Sia X[...] il <em>valore ottimo</em> del problema di dimensione ..." — <strong>definisci la variabile</strong><br>
+  2. <strong>Caso base</strong> — risposta ovvia (es. dimensione 0)<br>
+  3. <strong>Caso ricorsivo</strong> — formula che usa sottoproblemi già risolti<br>
+  4. <strong>Algoritmo</strong> (pseudocodice bottom-up o top-down)<br>
+  5. <strong>Complessità</strong> con giustificazione (conta i cicli)
+</div>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>A. Taglio delle Aste — Rod Cutting (pp. 162–168)</h3>
+<p><strong>Input:</strong> asta di lunghezza n, prezzi p[1..n] (p[i] = prezzo pezzo di lunghezza i)<br>
+<strong>Output:</strong> ricavo massimo r[n]</p>
+
+<h4>Caratterizzazione ricorsiva</h4>
+<div class="box">
+  Sia <strong>r[n]</strong> il ricavo massimo ottenibile da un'asta di lunghezza n.<br><br>
+  <code>r[0] = 0</code><br>
+  <code>r[n] = max{ p[i] + r[n−i] }</code> &nbsp; per i = 1, 2, …, n<br><br>
+  <em>Idea: provo tutti i possibili primi tagli di lunghezza i; prendo il massimo.</em>
+</div>
+
+<h4>Algoritmo Bottom-Up</h4>
+<pre>Bottom_Up_Cut_Rod(p, n):
+  r[0] = 0
+  for j = 1 to n:
+    q = -∞
+    for i = 1 to j:
+      q = max(q, p[i] + r[j-i])
+    r[j] = q
+  return r[n]</pre>
+
+<p><strong>Logica:</strong> risolvo r[1], r[2], ... r[n] nell'ordine. Quando calcolo r[j], tutti r[0..j-1] sono già disponibili.</p>
+
+<h4>Complessità</h4>
+<pre>Ciclo esterno: j da 1 a n → n iterazioni
+Ciclo interno: i da 1 a j → j iterazioni
+
+Totale = Σ(j=1..n) j = n(n+1)/2  →  <strong>Θ(n²)</strong>
+Spazio: Θ(n) per il vettore r[0..n]</pre>
+
+<h4>Top-Down preferibile?</h4>
+<p>Sì, se n è grande ma la soluzione ottima usa solo pochi valori di r (es. "vendi sempre intera" → calcola solo r[n]→r[0] in catena lineare). Il top-down risolve solo i sottoproblemi effettivamente visitati, il bottom-up risolve sempre tutti i Θ(n²).</p>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>B. LCS — Longest Common Subsequence (pp. 169–174)</h3>
+<p><strong>Input:</strong> stringhe X = x₁…xₘ e Y = y₁…yₙ<br>
+<strong>Output:</strong> lunghezza della sottosequenza comune più lunga</p>
+
+<h4>Caratterizzazione ricorsiva</h4>
+<div class="box">
+  Sia <strong>c[i,j]</strong> la lunghezza della LCS di X[1..i] e Y[1..j].<br><br>
+  <code>c[i,j] = 0</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; se i=0 o j=0<br>
+  <code>c[i,j] = c[i−1,j−1] + 1</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; se xᵢ = yⱼ<br>
+  <code>c[i,j] = max( c[i−1,j], c[i,j−1] )</code> &nbsp;&nbsp;&nbsp; se xᵢ ≠ yⱼ
+</div>
+
+<h4>Algoritmo Bottom-Up</h4>
+<pre>LCS_Bottom_Up(X, Y, m, n):
+  // inizializza riga 0 e colonna 0 a 0
+  for i = 0 to m: c[i,0] = 0
+  for j = 0 to n: c[0,j] = 0
+
+  for i = 1 to m:
+    for j = 1 to n:
+      if X[i] == Y[j]:
+        c[i,j] = c[i-1,j-1] + 1
+      else:
+        c[i,j] = max(c[i-1,j], c[i,j-1])
+
+  return c[m,n]</pre>
+
+<h4>Complessità</h4>
+<pre>Due cicli annidati: m × n iterazioni  →  <strong>Θ(m·n)</strong>
+Spazio: Θ(m·n) per la matrice c</pre>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>C. LPS — Longest Palindromic Substring (esame 2022-06-06)</h3>
+<p><strong>Input:</strong> stringa X = x₁…xₙ<br>
+<strong>Output:</strong> lunghezza della sottostringa palindrома più lunga</p>
+
+<div class="box">
+  Sia <strong>p[i,j]</strong> la lunghezza della LPS di X[i..j].<br><br>
+  <code>p[i,i] = 1</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; caso base (singolo carattere)<br>
+  <code>p[i,j] = p[i+1,j−1] + 2</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; se xᵢ = xⱼ<br>
+  <code>p[i,j] = max( p[i+1,j], p[i,j−1] )</code> &nbsp;&nbsp; se xᵢ ≠ xⱼ
+</div>
+
+<p>Complessità: doppio ciclo su lunghezze crescenti → <strong>Θ(n²)</strong></p>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>D. Trekking — Longest Non-Increasing Subsequence (esame 2024-06-12)</h3>
+<p><strong>Input:</strong> array A[1..n] di altitudini<br>
+<strong>Output:</strong> lunghezza della sottosequenza non crescente più lunga</p>
+
+<div class="box">
+  Sia <strong>L[i]</strong> la lunghezza della LNIS che termina in A[i].<br><br>
+  <code>L[i] = 1 + max{ L[j] : j &lt; i e A[j] ≥ A[i] }</code><br><br>
+  <em>(se non esiste j con A[j] ≥ A[i], allora L[i] = 1)</em><br><br>
+  Risposta: <code>max{ L[i] }</code> per i = 1..n
+</div>
+
+<pre>LNIS_Bottom_Up(A, n):
+  for i = 1 to n: L[i] = 1
+  for i = 2 to n:
+    for j = 1 to i-1:
+      if A[j] >= A[i] and L[j] + 1 > L[i]:
+        L[i] = L[j] + 1
+  return max(L[1..n])</pre>
+
+<p>Complessità: doppio ciclo → <strong>Θ(n²)</strong></p>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>E. Fibonacci Bottom-Up (esame 2021-06-14)</h3>
+<pre>Fibonacci_DP(n):
+  F[0] = 0
+  F[1] = 1
+  for i = 2 to n:
+    F[i] = F[i-1] + F[i-2]
+  return F[n]</pre>
+<p>Complessità: <strong>O(n)</strong> — un ciclo singolo.</p>
+
+<hr style="border-color: #ddd; margin: 30px 0;">
+
+<h3>Riepilogo — Pattern d'Esame</h3>
+<table>
+  <tr><th>Problema</th><th>Variabile</th><th>Formula chiave</th><th>Complessità</th></tr>
+  <tr><td>Rod Cutting</td><td>r[n]</td><td>max{ p[i] + r[n−i] } per i=1..n</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td>LCS</td><td>c[i,j]</td><td>c[i−1,j−1]+1 se match; max(su, sx) altrimenti</td><td><strong>Θ(m·n)</strong></td></tr>
+  <tr><td>LPS</td><td>p[i,j]</td><td>p[i+1,j−1]+2 se match; max(giù, sx) altrimenti</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td>Trekking (LNIS)</td><td>L[i]</td><td>1 + max{L[j] : j&lt;i, A[j]≥A[i]}</td><td><strong>Θ(n²)</strong></td></tr>
+  <tr><td>Fibonacci</td><td>F[i]</td><td>F[i−1] + F[i−2]</td><td><strong>O(n)</strong></td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regole d'oro PD per l'esame:</strong><br>
+  1. Definisci sempre la variabile ("Sia X[...] il valore ottimo di...")<br>
+  2. Scrivi sempre il caso base prima della formula ricorsiva<br>
+  3. Bottom-up = cicli for che riempiono la tabella dal basso verso l'alto<br>
+  4. Complessità = conta i cicli (quasi sempre Θ(n²) o Θ(m·n))<br>
+  5. Top-down preferibile quando si visita solo un sottoinsieme dei sottoproblemi
+</div>
+
+<!-- ==================== NP-COMPLETEZZA ==================== -->
+<h2>28. NP-Completezza (pp. 246–270) <span style="color:#2e7d32;font-size:13px;font-weight:normal;">ALTISSIMA · 16/20 esami</span></h2>
+
+<p>Secondo argomento più frequente dopo Dijkstra. Esce quasi sempre in Parte 1 (2-3 punti) come definizioni + affermazioni V/F.</p>
+
+<h3>28.1 Le 3 Definizioni — da sapere a memoria</h3>
+
+<div class="box">
+  <strong>P</strong> = problemi decisionali (risposta SI/NO) risolvibili in tempo polinomiale da una macchina deterministica.<br><br>
+  <em>Esempio: "Il grafo è connesso?" → BFS in O(n+m) → risposta SI/NO → è in P.</em><br>
+  <em>Sono i problemi "facili": esiste un algoritmo efficiente che TROVA la risposta.</em>
+</div>
+
+<div class="box">
+  <strong>NP</strong> = problemi decisionali il cui certificato (soluzione "sì") è <strong>verificabile</strong> in tempo polinomiale.<br><br>
+  <em>Esempio: CLIQUE — "Esiste un sottografo completo di k nodi?"</em><br>
+  <em>Trovare la clique potrebbe richiedere tempo esponenziale (provare tutte le combinazioni).</em><br>
+  <em>Ma se qualcuno ti dice "i nodi {2, 5, 7} formano una clique", tu verifichi in O(k²): controlli che ogni coppia abbia un arco.</em><br><br>
+  <em>Non sai RISOLVERLO velocemente, ma sai VERIFICARE una soluzione velocemente.</em>
+</div>
+
+<div class="warn">
+  <strong>Attenzione:</strong> ogni problema in P è anche in NP (se sai risolverlo, sai anche verificarlo). Quindi <strong>P ⊆ NP</strong>.
+</div>
+
+<div class="box">
+  <strong>NPC</strong> (NP-Completo) = problemi in NP tali che <strong>ogni</strong> problema in NP si riduce polinomialmente ad essi.<br><br>
+  <em>Sono i più difficili di NP. Se riuscissi a risolvere un problema NPC in tempo polinomiale, risolveresti TUTTI i problemi NP → P = NP.</em><br><br>
+  <em>Problemi NPC noti: SAT, 3-SAT, CLIQUE, Ciclo Hamiltoniano, TSP.</em>
+</div>
+
+<h3>28.2 Riduzione Polinomiale</h3>
+
+<p><strong>P₁ ≤<sub>P</sub> P₂</strong> significa: esiste un algoritmo polinomiale che trasforma ogni istanza di P₁ in un'istanza di P₂, preservando la risposta SI/NO.</p>
+
+<div class="box">
+  <strong>Significato intuitivo:</strong> P₁ ≤<sub>P</sub> P₂ dice "<strong>P₁ non è più difficile di P₂</strong>".<br><br>
+  Se sai risolvere P₂ → sai risolvere anche P₁ (trasformi e risolvi).<br>
+  Se P₁ è difficile → P₂ è almeno altrettanto difficile.
+</div>
+
+<h3>28.3 Come dimostrare che un problema Q è NPC</h3>
+<ol>
+  <li><strong>Q ∈ NP</strong> — mostra un certificato e verifica che sia polinomiale</li>
+  <li><strong>Esiste P ∈ NPC tale che P ≤<sub>P</sub> Q</strong> — riduci un problema NPC noto a Q</li>
+</ol>
+
+<h3>28.4 Teorema Fondamentale NPC — da sapere a memoria</h3>
+
+<div class="ok">
+  <strong>"Se esiste un problema in P ∩ NPC, allora P = NP"</strong><br><br>
+  <strong>Dimostrazione:</strong> Se Q è in P e anche in NPC, allora per ogni problema R in NP vale R ≤<sub>P</sub> Q (per definizione di NPC). Siccome Q si risolve in tempo polinomiale, anche R si risolve in tempo polinomiale → R è in P → NP ⊆ P → P = NP.
+</div>
+
+<h3>28.5 Affermazioni V/F sulle Riduzioni — IL PIÙ FREQUENTE ALL'ESAME</h3>
+
+<p>Tipo: "Siano P e Q problemi in NP, con P ≤<sub>P</sub> Q..."</p>
+
+<table>
+  <tr><th>Affermazione</th><th>V/F</th><th>Perché</th></tr>
+  <tr><td>P ≤<sub>P</sub> Q, Q ∈ NPC → P ∈ NPC?</td><td><strong>FALSO</strong></td><td>P potrebbe essere in P (un problema facile si riduce a uno difficile)</td></tr>
+  <tr><td>P ≤<sub>P</sub> Q, P ∈ NPC → Q ∈ NPC?</td><td><strong>VERO</strong></td><td>(se Q ∈ NP) tutti i problemi NP si riducono a P, che si riduce a Q → Q è NPC</td></tr>
+  <tr><td>P ≤<sub>P</sub> Q, Q ∈ P → P ∈ P?</td><td><strong>VERO</strong></td><td>risolvi P trasformando in Q (polinomiale) e risolvendo Q (polinomiale)</td></tr>
+  <tr><td>P ≤<sub>P</sub> Q, P ∈ P → Q ∈ P?</td><td><strong>FALSO</strong></td><td>Q potrebbe essere più difficile — ridurre un facile a uno difficile è banale</td></tr>
+  <tr><td>T<sub>Q</sub>(n)=O(n³), P ≤<sub>P</sub> Q → T<sub>P</sub>=O(n³)?</td><td><strong>FALSO</strong></td><td>la riduzione può cambiare la dimensione dell'input</td></tr>
+</table>
+
+<div class="box">
+  <strong>Trucco mnemonico — la riduzione "sale":</strong><br>
+  P ≤<sub>P</sub> Q dice "P non è più difficile di Q".<br><br>
+  • Se Q è <strong>facile</strong> (∈ P) → P è facile ✓ (verso il basso funziona)<br>
+  • Se P è <strong>difficile</strong> (∈ NPC) → Q è difficile ✓ (verso l'alto funziona)<br>
+  • Se Q è difficile → <strong>non puoi concludere nulla su P</strong> (P potrebbe essere banale)<br>
+  • Se P è facile → <strong>non puoi concludere nulla su Q</strong> (Q potrebbe essere impossibile)
+</div>
+
+<h3>28.6 Plausibilità di Algoritmi per Problemi NPC</h3>
+
+<p>Domanda tipo: "Esiste un algoritmo O(n² log n) per CLIQUE. È plausibile?"</p>
+
+<div class="ok">
+  <strong>Risposta:</strong> <strong>NO</strong>, non è plausibile. CLIQUE è NPC. Se avesse soluzione polinomiale, allora P = NP (per il teorema fondamentale). Siccome si ritiene P ≠ NP, l'algoritmo non è plausibile.
+</div>
+
+<p>Questo pattern esce in 3-4 esami. La risposta è sempre la stessa: problema NPC + algoritmo polinomiale → implicherebbe P=NP → non plausibile.</p>
+
+<h3>28.7 Riepilogo — Cosa Studiare per NP-Completezza</h3>
+
+<table>
+  <tr><th>Cosa</th><th>Frequenza</th><th>Quanto studiare</th></tr>
+  <tr><td>Definizioni P, NP, NPC</td><td>Quasi ogni esame</td><td><strong>A memoria</strong></td></tr>
+  <tr><td>Teorema fondamentale + dimostrazione</td><td>Frequente</td><td><strong>A memoria</strong> (3 righe)</td></tr>
+  <tr><td>Affermazioni V/F sulle riduzioni</td><td>Il più frequente</td><td><strong>Impara la tabella sopra</strong></td></tr>
+  <tr><td>Plausibilità algoritmi NPC</td><td>3-4/20</td><td>Basta il ragionamento standard</td></tr>
+  <tr><td>Costruire una riduzione completa</td><td>Mai chiesto</td><td>Non studiare</td></tr>
+</table>
+
+<div class="ok">
+  <strong>⭐ Regole d'oro NP-Completezza per l'esame:</strong><br>
+  1. P ⊆ NP (sempre vero)<br>
+  2. NPC ⊆ NP (sempre vero — NPC sono un sottoinsieme di NP)<br>
+  3. La riduzione P ≤<sub>P</sub> Q dice "P NON è più difficile di Q"<br>
+  4. Difficoltà sale: P difficile + P ≤<sub>P</sub> Q → Q difficile<br>
+  5. Facilità scende: Q facile + P ≤<sub>P</sub> Q → P facile<br>
+  6. Algoritmo polinomiale per NPC → implicherebbe P=NP → <strong>non plausibile</strong><br>
+  7. Non serve mai fare una riduzione completa — solo definizioni, teorema, V/F
+</div>
+
+<footer>
+  Generato il 13/09/2026 · Aggiornato il 22/09/2026 · ASD Ca' Foscari · Obiettivo 20–22/30<br>
+  <strong>Per stampare come PDF:</strong> apri nel browser → Ctrl+P → Salva come PDF · Margini: Default · Scala: 90%
+</footer>
+
+</body>
+</html>

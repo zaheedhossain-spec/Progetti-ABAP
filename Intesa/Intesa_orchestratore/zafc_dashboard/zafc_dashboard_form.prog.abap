@@ -1,0 +1,459 @@
+*&---------------------------------------------------------------------*
+*& Include          ZAFC_DASHBOARD_FORM
+*&---------------------------------------------------------------------*
+*&---------------------------------------------------------------------*
+*& Module STATUS_0100 OUTPUT
+*&---------------------------------------------------------------------*
+MODULE status_0100 OUTPUT.
+  SET PF-STATUS 'ZALV'.
+  SET TITLEBAR 'ZREPORT'.
+ENDMODULE.
+*&---------------------------------------------------------------------*
+*& Module  USER_COMMAND_0100  INPUT
+*&---------------------------------------------------------------------*
+MODULE user_command_0100 INPUT.
+  CASE sy-ucomm.
+    WHEN '&F03'.
+      LEAVE TO SCREEN 0.
+    WHEN '&F15'.
+      LEAVE TO SCREEN 0.
+    WHEN '&F12'.
+      LEAVE PROGRAM.
+  ENDCASE.
+ENDMODULE.
+*&---------------------------------------------------------------------*
+*& Form FETCH_DATA
+*&---------------------------------------------------------------------*
+FORM fetch_data.
+
+  DATA: lv_step_cnt(3),
+        lt_data TYPE STANDARD TABLE OF zafc_dashboard.
+
+  SELECT
+      task~zid_transazione,    "AS ZID_TRANSAZIONE
+      task~zlentity,           "AS ZLENTITY
+      task~zperiodo,           "AS ZPERIODO
+      task~zid_task,           "AS ZID_TASK
+      task~zstato_logico,      "AS TASK_STATO_LOGICO,
+      task~loghandle,          "AS LOGHANDLE
+      task~timstmp,            "AS ITIMSTAMP
+      task~message,            "AS MESSAGE
+      step~zid_step,           "AS ZID_STEP
+      cust~z_step_descr,       "AS Z_STEP_DESCR
+      cust~zid_system,         "AS ZID_SYSTEM
+      step~zjobname,           "AS ZJOBNAME
+      step~zjobcount,          "AS ZJOBCOUNT
+      step~zchain_logid,       "AS ZCHAIN_LOGID
+      step~zdata,              "AS ZDATA
+      step~zora,               "AS ZORA
+      step~zdata_f,            "AS ZDATA_F
+      step~zora_f,             "AS ZORA_F
+      step~zstato_tecnico,     "AS STEP_STATO_TECNICO,
+      ' ',                     "AS DESCR_STAT_TECN
+     step~zstato_logico,       "AS STEP_STATO_LOGICO,
+      ' '                      "AS DESCR_STAT_LOG
+    FROM zafc_task AS task
+    INNER JOIN zafc_step AS step
+      ON  step~zid_transazione = task~zid_transazione
+      AND step~zlentity        = task~zlentity
+      AND step~zid_task        = task~zid_task
+    INNER JOIN zafc_step_cust AS cust
+      ON  cust~zlentity        = step~zlentity
+      AND cust~zid_step        = step~zid_step
+      AND cust~zid_task        = step~zid_task
+    WHERE task~zid_transazione IN @so_trans
+      AND task~zlentity        IN @so_bukrs
+      AND task~zperiodo        IN @so_perio
+      AND task~zid_task        IN @so_task
+      AND ( @p_lstat IS INITIAL OR task~zstato_logico  = @p_lstat )
+      AND task~erdat         IN @so_erdat
+    ORDER BY   task~zid_transazione
+    INTO TABLE @gt_data.
+
+  DATA(lt_task) = gt_data.
+  SORT lt_task BY zid_transazione.
+  DELETE ADJACENT DUPLICATES FROM lt_task COMPARING zid_transazione.
+
+  LOOP AT lt_task INTO DATA(ls_task).
+    DO.
+      lv_step_cnt = CONV i( lv_step_cnt ) + 1.
+      CONDENSE lv_step_cnt NO-GAPS.
+      TRY.
+*       Cerca step con separatore punto (es. 2.2.13.1)
+          APPEND gt_data[ zid_transazione = ls_task-zid_transazione
+          zid_step = |{ ls_task-zid_task }.{ lv_step_cnt }| ] TO lt_data.
+        CATCH cx_root.
+          TRY.
+*         cerca step con separatore trattino (es. XX-1-1)
+              APPEND gt_data[ zid_transazione = ls_task-zid_transazione
+              zid_step = |{ ls_task-zid_task }-{ lv_step_cnt }| ] TO lt_data.
+            CATCH cx_root.
+              EXIT.
+          ENDTRY.
+      ENDTRY.
+    ENDDO.
+    lv_step_cnt = 0.
+  ENDLOOP.
+  gt_data = lt_data.
+
+  PERFORM determine_icons.
+
+  PERFORM determine_spool.   "Zaz Spool
+
+  PERFORM determine_descriptions.
+
+  gt_old[] = gt_data[].
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Module ALV_0100 OUTPUT
+*&---------------------------------------------------------------------*
+MODULE alv_0100 OUTPUT.
+
+  IF c_alv1 IS INITIAL.
+
+    CLEAR gs_variant.
+    gs_variant-report = sy-repid.
+
+    IF p_vari IS NOT INITIAL.
+      gs_variant-variant = p_vari.
+    ENDIF.
+
+    PERFORM create_alv.
+
+    CALL METHOD c_alv1->set_table_for_first_display
+      EXPORTING
+        is_layout            = ty_lay1
+        it_toolbar_excluding = gt_exclude
+        is_variant           = gs_variant
+        i_save               = 'A'
+      CHANGING
+        it_outtab            = gt_data
+        it_fieldcatalog      = gt_fcat.
+
+    c_alv1->register_edit_event(
+      i_event_id = cl_gui_alv_grid=>mc_evt_modified ).
+
+  ELSE.
+
+    CALL METHOD c_alv1->refresh_table_display
+      EXPORTING
+        is_stable = VALUE lvc_s_stbl( row = 'X' col = 'X' )
+      EXCEPTIONS
+        finished  = 1
+        OTHERS    = 2.
+
+  ENDIF.
+
+ENDMODULE.
+*&---------------------------------------------------------------------*
+*& Form CREATE_ALV
+*&---------------------------------------------------------------------*
+FORM create_alv.
+
+  DATA lt_f4 TYPE lvc_t_f4.
+
+  CREATE OBJECT c_alv1
+    EXPORTING
+      i_parent = cl_gui_container=>default_screen.
+
+  lt_f4 = VALUE #(
+    ( fieldname = 'STEP_STATO_TECNICO' register = abap_true )
+    ( fieldname = 'STEP_STATO_LOGICO'  register = abap_true )
+  ).
+
+  c_alv1->register_f4_for_fields( lt_f4 ).
+
+  PERFORM alv_1001_layout.
+
+  PERFORM alv_1001_fieldcat.
+
+  SET HANDLER lcl_handler=>handle_toolbar FOR c_alv1.
+
+  SET HANDLER lcl_handler=>handle_user_command FOR c_alv1.
+
+  SET HANDLER lcl_handler=>handle_hotspot_click FOR c_alv1.
+
+  SET HANDLER lcl_handler=>handle_data_changed FOR c_alv1.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form ALV_1001_LAYOUT
+*&---------------------------------------------------------------------*
+FORM alv_1001_layout.
+
+  DATA: lt_exclude TYPE STANDARD TABLE OF syucomm WITH EMPTY KEY.
+
+  lt_exclude = VALUE #(
+    ( '&SUBTOT' )    " Totali / Subtotali
+    ( '&LOCAL&PASTE_NEW_ROW' )           " Incolla nuova riga
+    ( '&CHECK' )                         " Controllo
+    ( '&REFRESH' )                       " Refresh dati
+    ( '&&SEP01' )                        " Separatore
+    ( '&LOCAL&CUT' )                     " Taglia
+    ( '&LOCAL&COPY' )                    " Copia
+    ( '&LOCAL&PASTE' )                   " Incolla
+    ( '&LOCAL&UNDO' )                    " Annulla
+    ( '&&SEP02' )                        " Separatore
+    ( '&LOCAL&APPEND' )                  " Aggiungi riga
+    ( '&LOCAL&INSERT_ROW' )              " Inserisci riga
+    ( '&LOCAL&DELETE_ROW' )              " Cancella riga
+    ( '&LOCAL&COPY_ROW' )                " Duplica riga
+    ( '&&SEP03' )                        " Separatore
+    ( '&&SEP04' )                        " Separatore
+    ( '&MB_SUM' )                        " Somma
+    ( '&&SEP05' )                        " Separatore
+    ( '&PRINT_BACK' )                    " Stampa
+    ( '&GRAPH' )                         " Grafico
+    ( '&INFO' )                          " Info
+  ).
+
+* ---------------------------------------------------------------"
+* Aggiunge le esclusioni alla tabella globale gt_exclude
+* ---------------------------------------------------------------"
+
+  gt_exclude = lt_exclude.
+
+* ---------------------------------------------------------------"
+* Impostazioni layout per la griglia ALV
+* ---------------------------------------------------------------"
+
+  ty_lay1-zebra      = 'X'.              " Riga alternata (effetto zebra)
+  ty_lay1-info_fname = 'COLOR_LINE'.     " Colore riga intera
+  ty_lay1-col_opt = 'X'.
+  ty_lay1-cwidth_opt = 'X'.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form ALV_1001_FIELDCAT
+*&---------------------------------------------------------------------*
+FORM alv_1001_fieldcat.
+
+  CLEAR gt_fcat.
+
+  CALL FUNCTION 'LVC_FIELDCATALOG_MERGE'
+    EXPORTING
+      i_structure_name       = 'ZAFC_DASHBOARD'
+    CHANGING
+      ct_fieldcat            = gt_fcat
+    EXCEPTIONS
+      inconsistent_interface = 1
+      program_error          = 2
+      OTHERS                 = 3.
+
+  LOOP AT gt_fcat ASSIGNING FIELD-SYMBOL(<fs_fcat>).
+
+    CASE <fs_fcat>-fieldname.
+
+      WHEN 'STEP_STATO_TECNICO'.
+        <fs_fcat>-f4availabl = abap_true.
+        <fs_fcat>-ref_table  = 'ZAFC_STEP'.
+        <fs_fcat>-ref_field  = 'ZSTATO_TECNICO'.
+        <fs_fcat>-edit       = abap_true.
+
+      WHEN 'STEP_STATO_LOGICO'.
+        <fs_fcat>-f4availabl = abap_true.
+        <fs_fcat>-ref_table  = 'ZAFC_STEP'.
+        <fs_fcat>-ref_field  = 'ZSTATO_LOGICO'.
+        <fs_fcat>-edit       = abap_true.
+
+      WHEN 'ICON'.
+        <fs_fcat>-coltext   = 'Icona stato step'.
+        <fs_fcat>-seltext   = 'Icona stato step'.
+        <fs_fcat>-icon      = abap_true.
+
+      WHEN 'LOG'.
+        <fs_fcat>-coltext   = 'Log'.
+        <fs_fcat>-seltext   = 'Log'.
+        <fs_fcat>-just = 'C'.
+        <fs_fcat>-hotspot   = abap_true.
+        <fs_fcat>-icon      = abap_true.
+
+      WHEN 'SPOOL'. "zaz
+        <fs_fcat>-coltext = 'Spool'.
+        <fs_fcat>-seltext = 'Spool'.
+        <fs_fcat>-just    = 'C'.
+        <fs_fcat>-hotspot = abap_true.
+        <fs_fcat>-icon    = abap_true.
+
+      WHEN 'LOGHANDLE'.
+        <fs_fcat>-tech = 'X'.
+
+      WHEN 'ITIMSTAMP'.
+        <fs_fcat>-tech = 'X'.
+
+      WHEN 'ZJOBCOUNT'.
+        <fs_fcat>-hotspot = 'X'.
+
+      WHEN OTHERS.
+    ENDCASE.
+
+  ENDLOOP.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form DETERMINE_ICONS
+*&---------------------------------------------------------------------*
+FORM determine_icons.
+
+  IF gt_data IS NOT INITIAL.
+
+    SELECT DISTINCT
+    a~zid_transazione,
+    a~zid_task,
+    a~zid_step,
+    a~zstato_tecnico
+    FROM zafc_log AS a
+    INNER JOIN @gt_data AS b
+    ON  a~zid_transazione = b~zid_transazione
+    AND a~zid_task        = b~zid_task
+    AND a~zid_step        = b~zid_step
+    INTO TABLE @DATA(lt_log_keys).
+
+  ENDIF.
+
+  LOOP AT gt_data ASSIGNING FIELD-SYMBOL(<ls_data>).
+
+    READ TABLE lt_log_keys WITH KEY zid_transazione = <ls_data>-zid_transazione
+                                    zid_task        = <ls_data>-zid_task
+                                    zid_step        = <ls_data>-zid_step
+                           TRANSPORTING NO FIELDS.
+
+    IF sy-subrc = 0.
+      <ls_data>-log = icon_list.
+    ELSE.
+      CLEAR <ls_data>-log.
+    ENDIF.
+
+    IF line_exists( lt_log_keys[ zid_transazione = <ls_data>-zid_transazione
+                                    zid_task        = <ls_data>-zid_task
+                                    zid_step        = <ls_data>-zid_step zstato_tecnico = zcl_afc_db=>cv_tec_ready ] ).
+      DATA(lv_not_new) = abap_true.
+
+    ENDIF.
+
+    CASE <ls_data>-step_stato_tecnico.
+
+      WHEN zcl_afc_db=>cv_tec_new OR zcl_afc_db=>cv_tec_ready.
+        IF lv_not_new IS INITIAL.
+          <ls_data>-icon = icon_light_out.
+        ELSE.
+          <ls_data>-icon = icon_activity.
+        ENDIF.
+      WHEN zcl_afc_db=>cv_tec_ip.
+        <ls_data>-icon = icon_activity.
+      WHEN zcl_afc_db=>cv_tec_ok.
+        CASE <ls_data>-step_stato_logico.
+          WHEN zcl_afc_db=>cv_log_wip.
+            <ls_data>-icon = icon_activity.
+          WHEN zcl_afc_db=>cv_log_comp_wrg.
+            <ls_data>-icon = icon_yellow_light.
+          WHEN zcl_afc_db=>cv_log_completed.
+            <ls_data>-icon = icon_green_light.
+          WHEN zcl_afc_db=>cv_log_comp_err.
+            <ls_data>-icon = icon_red_light.
+          WHEN zcl_afc_db=>cv_log_onhold.
+            <ls_data>-icon = icon_alert.
+        ENDCASE.
+      WHEN zcl_afc_db=>cv_tec_ko OR zcl_afc_db=>cv_tec_onhold.
+        <ls_data>-icon = icon_alert.
+
+    ENDCASE.
+
+    CLEAR lv_not_new.
+  ENDLOOP.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form DETERMINE_DESCRIPTION
+*&---------------------------------------------------------------------*
+FORM determine_description USING iv_index.
+
+  DATA:
+    lt_values_stato_tecn TYPE TABLE OF dd07v,
+    lt_values_stato_log  TYPE TABLE OF dd07v,
+    ls_stato_tecn        LIKE LINE OF lt_values_stato_tecn,
+    ls_stato_log         LIKE LINE OF lt_values_stato_log.
+
+  CLEAR:
+    lt_values_stato_tecn,
+    lt_values_stato_log,
+    ls_stato_tecn,
+    ls_stato_log.
+
+  CALL FUNCTION 'DD_DOMVALUES_GET'
+    EXPORTING
+      domname   = 'ZAFC_D_STATO_TEC'
+      text      = 'X'
+      langu     = sy-langu
+    TABLES
+      dd07v_tab = lt_values_stato_tecn.
+
+  CALL FUNCTION 'DD_DOMVALUES_GET'
+    EXPORTING
+      domname   = 'ZAFC_D_STATO_LOG'
+      text      = 'X'
+      langu     = sy-langu
+    TABLES
+      dd07v_tab = lt_values_stato_log.
+
+  READ TABLE lt_values_stato_tecn INTO ls_stato_tecn WITH KEY domvalue_l = gt_data[ iv_index ]-step_stato_tecnico.
+
+  IF sy-subrc = 0.
+    gt_data[ iv_index ]-descr_stat_tecn = ls_stato_tecn-ddtext.
+  ENDIF.
+
+  READ TABLE lt_values_stato_log INTO ls_stato_log WITH KEY domvalue_l = gt_data[ iv_index ]-step_stato_logico.
+
+  IF sy-subrc = 0.
+    gt_data[ iv_index ]-descr_stat_log = ls_stato_log-ddtext.
+  ENDIF.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form DETERMINE_DESCRIPTIONS
+*&---------------------------------------------------------------------*
+FORM determine_descriptions.
+
+  DATA lv_tabix TYPE sy-tabix.
+
+  LOOP AT gt_data ASSIGNING FIELD-SYMBOL(<ls_data>).
+
+    lv_tabix = sy-tabix.
+
+    PERFORM determine_description USING lv_tabix.
+
+  ENDLOOP.
+
+ENDFORM.
+*&---------------------------------------------------------------------*
+*& Form DETERMINE_SPOOL
+*&---------------------------------------------------------------------*
+*& text
+*&---------------------------------------------------------------------*
+*& -->  p1        text
+*& <--  p2        text
+*&---------------------------------------------------------------------*
+FORM determine_spool .
+  CHECK gt_data IS NOT INITIAL.
+
+  SELECT jobname, jobcount, listident
+  FROM tbtcp
+  INTO TABLE @DATA(lt_spool)
+        FOR ALL ENTRIES IN @gt_data
+        WHERE jobname  = @gt_data-zjobname
+        AND jobcount = @gt_data-zjobcount
+        AND listident <> @space.
+
+  LOOP AT gt_data ASSIGNING FIELD-SYMBOL(<ls_data>).
+
+    READ TABLE lt_spool WITH KEY jobname  = <ls_data>-zjobname
+                                 jobcount = <ls_data>-zjobcount
+                        TRANSPORTING NO FIELDS.
+    IF sy-subrc = 0.
+      <ls_data>-spool = icon_print.
+    ENDIF.
+
+  ENDLOOP.
+
+ENDFORM.

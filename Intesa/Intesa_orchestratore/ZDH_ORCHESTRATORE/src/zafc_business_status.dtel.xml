@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DTEL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD04V>
+    <ROLLNAME>ZAFC_BUSINESS_STATUS</ROLLNAME>
+    <DDLANGUAGE>I</DDLANGUAGE>
+    <DOMNAME>SCHEDMAN_JOB_STATI</DOMNAME>
+    <HEADLEN>16</HEADLEN>
+    <SCRLEN1>09</SCRLEN1>
+    <SCRLEN2>11</SCRLEN2>
+    <SCRLEN3>16</SCRLEN3>
+    <DDTEXT>Stato operazione</DDTEXT>
+    <REPTEXT>Stato operazione</REPTEXT>
+    <SCRTEXT_S>Stato op.</SCRTEXT_S>
+    <SCRTEXT_M>Stato oper.</SCRTEXT_M>
+    <SCRTEXT_L>Stato operazione</SCRTEXT_L>
+    <DTELMASTER>I</DTELMASTER>
+    <REFKIND>D</REFKIND>
+   </DD04V>
+  </asx:values>
+ </asx:abap>
+</abapGit>

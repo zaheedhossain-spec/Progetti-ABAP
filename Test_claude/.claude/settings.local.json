@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(pip install requests mcp[cli] python-dotenv)",
+      "PowerShell(claude mcp add sap-adt -- python \"C:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Text_claude\\\\sap_adt_mcp.py\")",
+      "PowerShell(python -c \"import requests, urllib3; urllib3.disable_warnings\\(\\); s = requests.Session\\(\\); s.auth = \\('Z.HOSSAIN', 'Treviso00!'\\); s.verify = False; s.headers.update\\({'sap-client': '100', 'X-CSRF-Token': 'Fetch'}\\); r = s.get\\('https://10.93.17.43:44300/sap/bc/adt/discovery', timeout=10\\); print\\(f'Status: {r.status_code}'\\); print\\(r.text[:500]\\)\")",
+      "PowerShell(python -c \"import requests, urllib3; urllib3.disable_warnings\\(\\); s = requests.Session\\(\\); s.auth = \\('Z.HOSSAIN', 'Treviso00!'\\); s.verify = False; s.headers.update\\({'sap-client': '100', 'X-CSRF-Token': 'Fetch'}\\); r = s.get\\('http://10.93.17.43:8000/sap/bc/adt/discovery', timeout=10\\); print\\(f'Status: {r.status_code}'\\); print\\(r.text[:500]\\)\")",
+      "PowerShell(Test-NetConnection -ComputerName 10.93.17.43 -Port 3200 -WarningAction SilentlyContinue)",
+      "PowerShell(python -c \"import requests, urllib3; urllib3.disable_warnings\\(\\); s = requests.Session\\(\\); s.auth = \\('Z.HOSSAIN', 'Treviso00!'\\); s.verify = False; s.headers.update\\({'sap-client': '100', 'X-CSRF-Token': 'Fetch'}\\); r = s.get\\('https://10.93.17.43:44300/sap/bc/adt/discovery', timeout=15\\); print\\(f'Status: {r.status_code}'\\); print\\(r.text[:500]\\)\")"
+    ]
+  }
+}

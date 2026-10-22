@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2600" font-family="Segoe UI, sans-serif">
+  <defs>
+    <!-- Arrow markers -->
+    <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2b6cb0"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#718096"/>
+    </marker>
+    <marker id="arrowDashed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#38a169"/>
+    </marker>
+    <!-- Drop shadow filter -->
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#00000022"/>
+    </filter>
+    <filter id="shadowLight" x="-1%" y="-1%" width="102%" height="102%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#00000015"/>
+    </filter>
+    <!-- Gradient for title bar -->
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#1a365d"/>
+      <stop offset="100%" style="stop-color:#2c5282"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#975a16"/>
+      <stop offset="100%" style="stop-color:#b7791f"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#276749"/>
+      <stop offset="100%" style="stop-color:#38a169"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="2600" fill="#f8fafc"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- MAIN TITLE -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="0" y="0" width="1600" height="80" fill="url(#titleGrad)"/>
+  <text x="800" y="38" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold">Orchestratore SAP — Architettura Tecnica Completa</text>
+  <text x="800" y="62" text-anchor="middle" fill="#bee3f8" font-size="13">SAP BW/4HANA Data Hub — Flusso: Report → Classi → Metodi → Tabelle → Sistemi Remoti</text>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LAYER 1: ENTRY POINTS -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="95" width="1540" height="280" rx="12" fill="#ebf4ff" stroke="#b3d4fc" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="60" y="125" font-size="16" font-weight="bold" fill="#1a365d">LAYER 1: Entry Points</text>
+  <text x="60" y="145" font-size="12" fill="#4a5568">Report schedulati come Job Batch</text>
+
+  <!-- Entry Point 1: ZAFC_TASK_RUNNER -->
+  <rect x="60" y="160" width="340" height="190" rx="8" fill="#ffffff" stroke="#63b3ed" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="60" y="160" width="340" height="36" rx="8" fill="#3182ce"/>
+  <rect x="60" y="185" width="340" height="11" fill="#3182ce"/>
+  <text x="230" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZAFC_TASK_RUNNER</text>
+  <text x="80" y="218" font-size="12" fill="#2d3748">Esecuzione step dei task</text>
+  <text x="80" y="240" font-size="11" fill="#718096">Tipo: Job batch periodico</text>
+  <text x="80" y="262" font-size="11" fill="#718096">Scheduling: SM36 / SM37</text>
+  <rect x="75" y="278" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="85" y="296" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_TASK_RUNNER=&gt;execute()</text>
+  <rect x="75" y="312" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="85" y="330" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_STEP=&gt;factory()</text>
+
+  <!-- Entry Point 2: ZAFC_TASK_CHECKER -->
+  <rect x="420" y="160" width="340" height="190" rx="8" fill="#ffffff" stroke="#63b3ed" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="420" y="160" width="340" height="36" rx="8" fill="#3182ce"/>
+  <rect x="420" y="185" width="340" height="11" fill="#3182ce"/>
+  <text x="590" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZAFC_TASK_CHECKER</text>
+  <text x="440" y="218" font-size="12" fill="#2d3748">Monitoraggio stato step</text>
+  <text x="440" y="240" font-size="11" fill="#718096">Tipo: Job batch periodico</text>
+  <text x="440" y="262" font-size="11" fill="#718096">Scheduling: SM36 / SM37</text>
+  <rect x="435" y="278" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="445" y="296" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_TASK_CHECKER=&gt;execute()</text>
+  <rect x="435" y="312" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="445" y="330" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ check_status() per ogni step</text>
+
+  <!-- Entry Point 3: ZAFC_DASHBOARD -->
+  <rect x="780" y="160" width="340" height="190" rx="8" fill="#ffffff" stroke="#63b3ed" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="780" y="160" width="340" height="36" rx="8" fill="#3182ce"/>
+  <rect x="780" y="185" width="340" height="11" fill="#3182ce"/>
+  <text x="950" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZAFC_DASHBOARD</text>
+  <text x="800" y="218" font-size="12" fill="#2d3748">Dashboard operativa AMS</text>
+  <text x="800" y="240" font-size="11" fill="#718096">ALV Grid + LCL_HANDLER</text>
+  <text x="800" y="262" font-size="11" fill="#718096">Modifica stati, visualizza log</text>
+  <rect x="795" y="278" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="805" y="296" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ CL_SALV_TABLE (display)</text>
+  <rect x="795" y="312" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="805" y="330" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_DB=&gt;update_stato_*()</text>
+
+  <!-- Entry Point 4: ZAFC_INSERT_TASK -->
+  <rect x="1140" y="160" width="340" height="190" rx="8" fill="#ffffff" stroke="#63b3ed" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1140" y="160" width="340" height="36" rx="8" fill="#3182ce"/>
+  <rect x="1140" y="185" width="340" height="11" fill="#3182ce"/>
+  <text x="1310" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZAFC_INSERT_TASK</text>
+  <text x="1160" y="218" font-size="12" fill="#2d3748">Creazione task da evento</text>
+  <text x="1160" y="240" font-size="11" fill="#718096">Invocato via RFC</text>
+  <text x="1160" y="262" font-size="11" fill="#718096">Trigger esterno / evento BW</text>
+  <rect x="1155" y="278" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="1165" y="296" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_DB=&gt;create_task()</text>
+  <rect x="1155" y="312" width="310" height="28" rx="4" fill="#ebf8ff" stroke="#90cdf4" stroke-width="0.5"/>
+  <text x="1165" y="330" font-size="11" fill="#2b6cb0" font-family="Consolas, monospace">→ ZCL_AFC_DB=&gt;create_task_step()</text>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LAYER 2: BUSINESS LOGIC -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="395" width="1540" height="720" rx="12" fill="#f0fff4" stroke="#9ae6b4" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="60" y="425" font-size="16" font-weight="bold" fill="#22543d">LAYER 2: Business Logic</text>
+  <text x="60" y="445" font-size="12" fill="#4a5568">Classi ABAP OO — Pattern: Factory + Strategy</text>
+
+  <!-- ZCL_AFC_TASK_RUNNER class box -->
+  <rect x="60" y="460" width="345" height="180" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="60" y="460" width="345" height="32" rx="8" fill="#1a365d"/>
+  <rect x="60" y="482" width="345" height="10" fill="#1a365d"/>
+  <text x="232" y="482" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_TASK_RUNNER</text>
+  <line x1="60" y1="508" x2="405" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="75" y="525" font-size="11" fill="#4a5568" font-style="italic">Methods:</text>
+  <rect x="75" y="533" width="155" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="83" y="548" font-size="10" fill="#2d3748" font-family="Consolas, monospace">class_constructor</text>
+  <rect x="238" y="533" width="110" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="246" y="548" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute</text>
+  <rect x="75" y="561" width="155" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="83" y="576" font-size="10" fill="#2d3748" font-family="Consolas, monospace">get_next_step</text>
+  <rect x="238" y="561" width="155" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="246" y="576" font-size="10" fill="#2d3748" font-family="Consolas, monospace">check_on_hold_task</text>
+  <line x1="60" y1="595" x2="405" y2="595" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="3"/>
+  <text x="75" y="613" font-size="10" fill="#718096">Responsabilita: orchestrazione sequenziale</text>
+  <text x="75" y="628" font-size="10" fill="#718096">degli step di un task in stato READY</text>
+
+  <!-- ZCL_AFC_TASK_CHECKER class box -->
+  <rect x="420" y="460" width="345" height="180" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="420" y="460" width="345" height="32" rx="8" fill="#1a365d"/>
+  <rect x="420" y="482" width="345" height="10" fill="#1a365d"/>
+  <text x="592" y="482" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_TASK_CHECKER</text>
+  <line x1="420" y1="508" x2="765" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="435" y="525" font-size="11" fill="#4a5568" font-style="italic">Methods:</text>
+  <rect x="435" y="533" width="148" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="443" y="548" font-size="10" fill="#2d3748" font-family="Consolas, monospace">class_constructor</text>
+  <rect x="591" y="533" width="80" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="599" y="548" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute</text>
+  <rect x="435" y="561" width="148" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="443" y="576" font-size="10" fill="#2d3748" font-family="Consolas, monospace">check_status</text>
+  <rect x="591" y="561" width="148" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="599" y="576" font-size="10" fill="#2d3748" font-family="Consolas, monospace">check_job_status</text>
+  <rect x="435" y="589" width="148" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="443" y="604" font-size="10" fill="#2d3748" font-family="Consolas, monospace">check_chain_status</text>
+  <rect x="591" y="589" width="148" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="599" y="604" font-size="10" fill="#2d3748" font-family="Consolas, monospace">check_papm_status</text>
+
+  <!-- ZCL_AFC_STEP class box — LARGEST -->
+  <rect x="60" y="660" width="700" height="270" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="660" width="700" height="34" rx="8" fill="#1a365d"/>
+  <rect x="60" y="684" width="700" height="10" fill="#1a365d"/>
+  <text x="410" y="683" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_STEP</text>
+  <text x="535" y="683" fill="#63b3ed" font-size="10">(classe principale — logica step)</text>
+  <line x1="60" y1="710" x2="760" y2="710" stroke="#e2e8f0" stroke-width="1"/>
+  <!-- Left column -->
+  <text x="75" y="728" font-size="11" fill="#4a5568" font-style="italic">Lifecycle Methods:</text>
+  <rect x="75" y="735" width="130" height="22" rx="3" fill="#c6f6d5" stroke="#68d391" stroke-width="0.5"/>
+  <text x="83" y="750" font-size="10" fill="#22543d" font-family="Consolas, monospace">factory</text>
+  <rect x="213" y="735" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="221" y="750" font-size="10" fill="#2d3748" font-family="Consolas, monospace">initial_check</text>
+  <rect x="351" y="735" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="359" y="750" font-size="10" fill="#2d3748" font-family="Consolas, monospace">submit</text>
+  <rect x="489" y="735" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="497" y="750" font-size="10" fill="#2d3748" font-family="Consolas, monospace">final_check</text>
+  <rect x="627" y="735" width="120" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="635" y="750" font-size="10" fill="#2d3748" font-family="Consolas, monospace">pre_activities</text>
+  <rect x="75" y="763" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="83" y="778" font-size="10" fill="#2d3748" font-family="Consolas, monospace">post_activities</text>
+  <!-- Validation methods -->
+  <text x="75" y="803" font-size="11" fill="#4a5568" font-style="italic">Validation Methods:</text>
+  <rect x="75" y="810" width="175" height="22" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="83" y="825" font-size="10" fill="#742a2a" font-family="Consolas, monospace">validate_prerequisites</text>
+  <rect x="258" y="810" width="165" height="22" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="266" y="825" font-size="10" fill="#742a2a" font-family="Consolas, monospace">validate_parallelism</text>
+  <rect x="431" y="810" width="195" height="22" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="439" y="825" font-size="10" fill="#742a2a" font-family="Consolas, monospace">validate_execution_month</text>
+  <rect x="634" y="810" width="115" height="22" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="642" y="825" font-size="10" fill="#742a2a" font-family="Consolas, monospace">validate_pred</text>
+  <!-- Error handling methods -->
+  <text x="75" y="855" font-size="11" fill="#4a5568" font-style="italic">Error Handling &amp; Recovery:</text>
+  <rect x="75" y="862" width="140" height="22" rx="3" fill="#fefcbf" stroke="#ecc94b" stroke-width="0.5"/>
+  <text x="83" y="877" font-size="10" fill="#744210" font-family="Consolas, monospace">check_time_out</text>
+  <rect x="223" y="862" width="150" height="22" rx="3" fill="#fefcbf" stroke="#ecc94b" stroke-width="0.5"/>
+  <text x="231" y="877" font-size="10" fill="#744210" font-family="Consolas, monospace">retry_on_failure</text>
+  <rect x="381" y="862" width="140" height="22" rx="3" fill="#fefcbf" stroke="#ecc94b" stroke-width="0.5"/>
+  <text x="389" y="877" font-size="10" fill="#744210" font-family="Consolas, monospace">check_job_log</text>
+  <!-- Flow note -->
+  <text x="75" y="912" font-size="10" fill="#718096">Flusso: factory → initial_check → [validate_*] → pre_activities → submit → final_check → post_activities</text>
+
+  <!-- ZCL_AFC_STEP_EXECUTOR class box -->
+  <rect x="780" y="460" width="345" height="200" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="780" y="460" width="345" height="32" rx="8" fill="#1a365d"/>
+  <rect x="780" y="482" width="345" height="10" fill="#1a365d"/>
+  <text x="952" y="482" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_STEP_EXECUTOR</text>
+  <line x1="780" y1="508" x2="1125" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="795" y="525" font-size="11" fill="#4a5568" font-style="italic">Execution Strategy:</text>
+  <rect x="795" y="533" width="130" height="22" rx="3" fill="#c6f6d5" stroke="#68d391" stroke-width="0.5"/>
+  <text x="803" y="548" font-size="10" fill="#22543d" font-family="Consolas, monospace">execute</text>
+  <rect x="933" y="533" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="941" y="548" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute_local</text>
+  <rect x="795" y="561" width="130" height="22" rx="3" fill="#bee3f8" stroke="#63b3ed" stroke-width="0.5"/>
+  <text x="803" y="576" font-size="10" fill="#2a4365" font-family="Consolas, monospace">execute_remote</text>
+  <rect x="933" y="561" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="941" y="576" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute_prg</text>
+  <rect x="795" y="589" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="803" y="604" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute_chain</text>
+  <rect x="933" y="589" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="941" y="604" font-size="10" fill="#2d3748" font-family="Consolas, monospace">execute_fm</text>
+  <rect x="795" y="617" width="268" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="803" y="632" font-size="10" fill="#2d3748" font-family="Consolas, monospace">can_start_batch</text>
+  <text x="795" y="653" font-size="10" fill="#718096">Pattern Strategy: tipo esecuzione da customizing</text>
+
+  <!-- ZCL_AFC_NOTIFICATION -->
+  <rect x="780" y="680" width="345" height="100" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="780" y="680" width="345" height="32" rx="8" fill="#1a365d"/>
+  <rect x="780" y="702" width="345" height="10" fill="#1a365d"/>
+  <text x="952" y="702" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_NOTIFICATION</text>
+  <line x1="780" y1="728" x2="1125" y2="728" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="795" y="735" width="130" height="22" rx="3" fill="#feebc8" stroke="#ed8936" stroke-width="0.5"/>
+  <text x="803" y="750" font-size="10" fill="#7b341e" font-family="Consolas, monospace">send_mail</text>
+  <text x="935" y="750" font-size="10" fill="#a0aec0">(stub — da implementare)</text>
+
+  <!-- ZCL_AFC_QUERY -->
+  <rect x="780" y="800" width="345" height="110" rx="8" fill="#ffffff" stroke="#2c5282" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="780" y="800" width="345" height="32" rx="8" fill="#1a365d"/>
+  <rect x="780" y="822" width="345" height="10" fill="#1a365d"/>
+  <text x="952" y="822" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_QUERY</text>
+  <line x1="780" y1="848" x2="1125" y2="848" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="795" y="855" width="130" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="803" y="870" font-size="10" fill="#2d3748" font-family="Consolas, monospace">exec_query</text>
+  <rect x="933" y="855" width="180" height="22" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="941" y="870" font-size="10" fill="#2d3748" font-family="Consolas, monospace">read_query_from_table</text>
+  <text x="795" y="900" font-size="10" fill="#718096">Query BW su dati consolidamento</text>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LAYER 3: DATA ACCESS LAYER -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="1135" width="1540" height="310" rx="12" fill="#faf5ff" stroke="#d6bcfa" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="60" y="1165" font-size="16" font-weight="bold" fill="#44337a">LAYER 3: Data Access Layer</text>
+  <text x="60" y="1185" font-size="12" fill="#4a5568">ZCL_AFC_DB — Classe statica, accesso centralizzato ai dati</text>
+
+  <!-- ZCL_AFC_DB main box -->
+  <rect x="60" y="1200" width="1490" height="225" rx="8" fill="#ffffff" stroke="#805ad5" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="60" y="1200" width="1490" height="34" rx="8" fill="#553c9a"/>
+  <rect x="60" y="1224" width="1490" height="10" fill="#553c9a"/>
+  <text x="800" y="1223" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Consolas, monospace">ZCL_AFC_DB</text>
+  <text x="920" y="1223" fill="#d6bcfa" font-size="10">(Data Access Object — static methods)</text>
+
+  <!-- Column 1: TASK -->
+  <line x1="440" y1="1250" x2="440" y2="1410" stroke="#e9d8fd" stroke-width="1"/>
+  <line x1="810" y1="1250" x2="810" y2="1410" stroke="#e9d8fd" stroke-width="1"/>
+  <line x1="1170" y1="1250" x2="1170" y2="1410" stroke="#e9d8fd" stroke-width="1"/>
+
+  <text x="80" y="1258" font-size="12" font-weight="bold" fill="#553c9a">TASK</text>
+  <rect x="80" y="1268" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="88" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">create_task</text>
+  <rect x="248" y="1268" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="256" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_task</text>
+  <rect x="80" y="1296" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="88" y="1311" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_task_list</text>
+  <rect x="248" y="1296" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="256" y="1311" font-size="10" fill="#44337a" font-family="Consolas, monospace">update_task</text>
+  <rect x="80" y="1324" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="88" y="1339" font-size="10" fill="#44337a" font-family="Consolas, monospace">update_stato_task</text>
+  <rect x="248" y="1324" width="185" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="256" y="1339" font-size="10" fill="#44337a" font-family="Consolas, monospace">update_stato_task_from_step</text>
+
+  <!-- Column 2: STEP -->
+  <text x="460" y="1258" font-size="12" font-weight="bold" fill="#553c9a">STEP</text>
+  <rect x="460" y="1268" width="165" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="468" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_task_step_list</text>
+  <rect x="633" y="1268" width="150" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="641" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_step</text>
+  <rect x="460" y="1296" width="165" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="468" y="1311" font-size="10" fill="#44337a" font-family="Consolas, monospace">update_step</text>
+  <rect x="633" y="1296" width="165" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="641" y="1311" font-size="10" fill="#44337a" font-family="Consolas, monospace">update_stato_step</text>
+  <rect x="460" y="1324" width="230" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="468" y="1339" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_running_parallel_step</text>
+
+  <!-- Column 3: CONFIG / RFC -->
+  <text x="830" y="1258" font-size="12" font-weight="bold" fill="#553c9a">CONFIG / RFC</text>
+  <rect x="830" y="1268" width="180" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="838" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_customizing_step</text>
+  <rect x="1018" y="1268" width="140" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="1026" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_rfc_destination</text>
+  <rect x="830" y="1296" width="180" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="838" y="1311" font-size="10" fill="#44337a" font-family="Consolas, monospace">get_step_pred_status</text>
+
+  <!-- Column 4: LOG -->
+  <text x="1190" y="1258" font-size="12" font-weight="bold" fill="#553c9a">LOG</text>
+  <rect x="1190" y="1268" width="120" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="1198" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">log</text>
+  <rect x="1318" y="1268" width="160" height="22" rx="3" fill="#faf5ff" stroke="#d6bcfa" stroke-width="0.5"/>
+  <text x="1326" y="1283" font-size="10" fill="#44337a" font-family="Consolas, monospace">create_task_step</text>
+
+  <!-- Note row -->
+  <text x="80" y="1375" font-size="10" fill="#718096">Pattern: tutti i metodi sono STATIC — nessuna istanza necessaria. Accesso via ZCL_AFC_DB=&gt;metodo().</text>
+  <text x="80" y="1393" font-size="10" fill="#718096">Ogni metodo gestisce SELECT / INSERT / UPDATE con COMMIT WORK esplicito dove necessario.</text>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LAYER 4: DATABASE -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="1465" width="1540" height="430" rx="12" fill="#fffff0" stroke="#ecc94b" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="60" y="1495" font-size="16" font-weight="bold" fill="#744210">LAYER 4: Database</text>
+  <text x="60" y="1515" font-size="12" fill="#4a5568">Tabelle SAP Custom (namespace Z) — Data Dictionary SE11</text>
+
+  <!-- ZAFC_TASK table -->
+  <rect x="60" y="1535" width="450" height="130" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="60" y="1535" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="60" y="1556" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="285" y="1555" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_TASK</text>
+  <text x="80" y="1585" font-size="11" fill="#2d3748">Testata task (istanza processo)</text>
+  <text x="80" y="1605" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZID_TRANSAZIONE + ZID_TASK + ZLENTITY</text>
+  <text x="80" y="1625" font-size="10" fill="#718096">Campi: stato, data_creazione, utente, priorita</text>
+  <rect x="75" y="1638" width="50" height="16" rx="3" fill="#c6f6d5" stroke="#48bb78" stroke-width="0.5"/>
+  <text x="83" y="1650" font-size="9" fill="#276749">1 : N</text>
+  <text x="135" y="1650" font-size="9" fill="#718096">→ ZAFC_STEP</text>
+
+  <!-- ZAFC_STEP table -->
+  <rect x="60" y="1680" width="450" height="130" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="60" y="1680" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="60" y="1701" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="285" y="1700" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_STEP</text>
+  <text x="80" y="1730" font-size="11" fill="#2d3748">Dettaglio step (riga esecuzione)</text>
+  <text x="80" y="1750" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZID_TRANSAZIONE + ZLENTITY + ZID_TASK + ZID_STEP</text>
+  <text x="80" y="1770" font-size="10" fill="#718096">Campi: stato_step, jobname, jobcount, start_ts, end_ts</text>
+  <rect x="75" y="1783" width="50" height="16" rx="3" fill="#c6f6d5" stroke="#48bb78" stroke-width="0.5"/>
+  <text x="83" y="1795" font-size="9" fill="#276749">1 : N</text>
+  <text x="135" y="1795" font-size="9" fill="#718096">→ ZAFC_LOG</text>
+
+  <!-- ZAFC_LOG table -->
+  <rect x="550" y="1535" width="450" height="110" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="550" y="1535" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="550" y="1556" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="775" y="1555" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_LOG</text>
+  <text x="570" y="1585" font-size="11" fill="#2d3748">Storico log (audit trail)</text>
+  <text x="570" y="1605" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZID_LOG</text>
+  <text x="570" y="1625" font-size="10" fill="#718096">Campi: timestamp, message, severity, step_ref</text>
+
+  <!-- ZAFC_STEP_CUST table -->
+  <rect x="550" y="1665" width="450" height="130" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="550" y="1665" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="550" y="1686" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="775" y="1685" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_STEP_CUST</text>
+  <text x="570" y="1715" font-size="11" fill="#2d3748">Customizing step (configurazione)</text>
+  <text x="570" y="1735" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZLENTITY + ZID_TASK + ZID_STEP</text>
+  <text x="570" y="1755" font-size="10" fill="#718096">Campi: tipo_exec, programma, variante, sistema,</text>
+  <text x="570" y="1770" font-size="10" fill="#718096">       timeout_min, max_retry, parallelismo</text>
+  <rect x="565" y="1778" width="50" height="16" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="573" y="1790" font-size="9" fill="#742a2a">N : 1</text>
+  <text x="625" y="1790" font-size="9" fill="#718096">← ZAFC_STEP</text>
+
+  <!-- ZAFC_PREDECESSOR table -->
+  <rect x="1040" y="1535" width="450" height="110" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1040" y="1535" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="1040" y="1556" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="1265" y="1555" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_PREDECESSOR</text>
+  <text x="1060" y="1585" font-size="11" fill="#2d3748">Dipendenze tra step (grafo DAG)</text>
+  <text x="1060" y="1605" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZID_STEP + ZID_PRECGRP</text>
+  <text x="1060" y="1625" font-size="10" fill="#718096">Campi: step_predecessore, entity, task</text>
+
+  <!-- ZAFC_CONN table -->
+  <rect x="1040" y="1665" width="450" height="110" rx="8" fill="#ffffff" stroke="#d69e2e" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1040" y="1665" width="450" height="30" rx="8" fill="url(#goldGrad)"/>
+  <rect x="1040" y="1686" width="450" height="9" fill="url(#goldGrad)"/>
+  <text x="1265" y="1685" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Consolas, monospace">ZAFC_CONN</text>
+  <text x="1060" y="1715" font-size="11" fill="#2d3748">RFC Destinations (connessioni remote)</text>
+  <text x="1060" y="1735" font-size="10" fill="#718096" font-family="Consolas, monospace">Key: ZID_SYSTEM</text>
+  <text x="1060" y="1755" font-size="10" fill="#718096">Campi: rfc_dest, descrizione, sistema_target</text>
+
+  <!-- Relationship lines within DB layer -->
+  <!-- ZAFC_TASK → ZAFC_STEP -->
+  <line x1="285" y1="1665" x2="285" y2="1680" stroke="#d69e2e" stroke-width="2"/>
+  <!-- ZAFC_STEP → ZAFC_LOG -->
+  <path d="M 510 1740 L 530 1740 L 530 1590 L 550 1590" stroke="#d69e2e" stroke-width="1.5" fill="none" stroke-dasharray="4"/>
+  <!-- ZAFC_STEP → ZAFC_STEP_CUST -->
+  <path d="M 510 1750 L 530 1750 L 530 1730 L 550 1730" stroke="#d69e2e" stroke-width="1.5" fill="none"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LAYER 5: REMOTE SYSTEMS -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="1915" width="1540" height="380" rx="12" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="60" y="1945" font-size="16" font-weight="bold" fill="#1a202c">LAYER 5: Sistemi Remoti</text>
+  <text x="60" y="1965" font-size="12" fill="#4a5568">Esecuzione via RFC — Function Modules chiamati su sistemi target</text>
+
+  <!-- Remote System 1: Data Hub -->
+  <rect x="80" y="1985" width="280" height="100" rx="8" fill="#ffffff" stroke="#4299e1" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="80" y="1985" width="280" height="30" rx="8" fill="#2b6cb0"/>
+  <rect x="80" y="2006" width="280" height="9" fill="#2b6cb0"/>
+  <text x="220" y="2005" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Data Hub (BW/4HANA)</text>
+  <text x="100" y="2035" font-size="11" fill="#2d3748">Sistema locale</text>
+  <text x="100" y="2055" font-size="10" fill="#718096">Esecuzione diretta (no RFC)</text>
+  <text x="100" y="2075" font-size="10" fill="#718096">Job scheduling via JOB_OPEN/CLOSE</text>
+
+  <!-- Remote System 2: SAP FPSL -->
+  <rect x="400" y="1985" width="280" height="100" rx="8" fill="#ffffff" stroke="#38a169" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="400" y="1985" width="280" height="30" rx="8" fill="#276749"/>
+  <rect x="400" y="2006" width="280" height="9" fill="#276749"/>
+  <text x="540" y="2005" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">SAP FPSL</text>
+  <text x="420" y="2035" font-size="11" fill="#2d3748">Financial Products Subledger</text>
+  <text x="420" y="2055" font-size="10" fill="#718096">Connessione: RFC destination</text>
+  <text x="420" y="2075" font-size="10" fill="#718096">PaPM runs, consolidamento</text>
+
+  <!-- Remote System 3: S/4HANA -->
+  <rect x="720" y="1985" width="280" height="100" rx="8" fill="#ffffff" stroke="#38a169" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="720" y="1985" width="280" height="30" rx="8" fill="#276749"/>
+  <rect x="720" y="2006" width="280" height="9" fill="#276749"/>
+  <text x="860" y="2005" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">SAP S/4HANA</text>
+  <text x="740" y="2035" font-size="11" fill="#2d3748">Core ERP System</text>
+  <text x="740" y="2055" font-size="10" fill="#718096">Connessione: RFC destination</text>
+  <text x="740" y="2075" font-size="10" fill="#718096">Job batch, process chains</text>
+
+  <!-- FM boxes -->
+  <text x="80" y="2115" font-size="12" font-weight="bold" fill="#276749">Function Modules RFC-enabled:</text>
+
+  <rect x="80" y="2130" width="250" height="40" rx="6" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="205" y="2155" text-anchor="middle" font-size="11" fill="#22543d" font-family="Consolas, monospace">Z_AFC_SUBMIT_JOB</text>
+
+  <rect x="350" y="2130" width="260" height="40" rx="6" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="480" y="2155" text-anchor="middle" font-size="11" fill="#22543d" font-family="Consolas, monospace">Z_AFC_CHECK_JOB_STAT</text>
+
+  <rect x="630" y="2130" width="270" height="40" rx="6" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="765" y="2155" text-anchor="middle" font-size="11" fill="#22543d" font-family="Consolas, monospace">Z_AFC_CHECK_CHAIN_STAT</text>
+
+  <rect x="920" y="2130" width="290" height="40" rx="6" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="1065" y="2155" text-anchor="middle" font-size="11" fill="#22543d" font-family="Consolas, monospace">Z_AFC_CHECK_PAPM_RUN_STAT</text>
+
+  <rect x="1230" y="2130" width="260" height="40" rx="6" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5" filter="url(#shadowLight)"/>
+  <text x="1360" y="2155" text-anchor="middle" font-size="11" fill="#22543d" font-family="Consolas, monospace">Z_AFC_CHECK_JOB_LOG</text>
+
+  <!-- FM descriptions -->
+  <text x="205" y="2185" text-anchor="middle" font-size="9" fill="#718096">Lancio job remoto</text>
+  <text x="480" y="2185" text-anchor="middle" font-size="9" fill="#718096">Stato job SM37</text>
+  <text x="765" y="2185" text-anchor="middle" font-size="9" fill="#718096">Stato process chain</text>
+  <text x="1065" y="2185" text-anchor="middle" font-size="9" fill="#718096">Stato run PaPM</text>
+  <text x="1360" y="2185" text-anchor="middle" font-size="9" fill="#718096">Lettura job log</text>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- CONNECTIONS: Layer 1 → Layer 2 (Blue solid arrows) -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- ZAFC_TASK_RUNNER → ZCL_AFC_TASK_RUNNER -->
+  <path d="M 230 350 L 230 370 L 232 380 L 232 460" stroke="#2b6cb0" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+  <!-- ZAFC_TASK_CHECKER → ZCL_AFC_TASK_CHECKER -->
+  <path d="M 590 350 L 590 370 L 592 380 L 592 460" stroke="#2b6cb0" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+  <!-- ZAFC_DASHBOARD → ZCL_AFC_DB (direct) -->
+  <path d="M 950 350 L 950 380 L 950 420 L 800 1200" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)" stroke-dasharray="6,3"/>
+  <!-- ZAFC_INSERT_TASK → ZCL_AFC_DB -->
+  <path d="M 1310 350 L 1310 380 L 1310 420 L 1200 1200" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)" stroke-dasharray="6,3"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- CONNECTIONS: Layer 2 → Layer 3 (Gray arrows) -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- ZCL_AFC_TASK_RUNNER → ZCL_AFC_DB -->
+  <path d="M 232 640 L 232 1100 L 300 1200" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+  <!-- ZCL_AFC_TASK_CHECKER → ZCL_AFC_DB -->
+  <path d="M 592 640 L 592 1100 L 550 1200" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+  <!-- ZCL_AFC_STEP → ZCL_AFC_DB -->
+  <path d="M 410 930 L 410 1100 L 500 1200" stroke="#718096" stroke-width="2" fill="none" marker-end="url(#arrowGray)"/>
+  <!-- ZCL_AFC_STEP_EXECUTOR → ZCL_AFC_DB -->
+  <path d="M 952 660 L 952 1100 L 900 1200" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- CONNECTIONS: Layer 3 → Layer 4 (Gray arrows) -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <path d="M 250 1425 L 250 1450 L 285 1535" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+  <path d="M 600 1425 L 600 1450 L 600 1535" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+  <path d="M 900 1425 L 900 1450 L 775 1535" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+  <path d="M 1200 1425 L 1200 1450 L 1265 1535" stroke="#718096" stroke-width="1.5" fill="none" marker-end="url(#arrowGray)"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- CONNECTIONS: Layer 2 → Layer 5 (Dashed arrows - remote calls) -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- ZCL_AFC_STEP_EXECUTOR → Remote FMs -->
+  <path d="M 1125 580 L 1200 580 L 1200 1100 L 1450 1100 L 1450 1900 L 205 1915 L 205 2130" stroke="#38a169" stroke-width="1.5" fill="none" marker-end="url(#arrowDashed)" stroke-dasharray="8,4"/>
+  <!-- ZCL_AFC_TASK_CHECKER → Remote FMs -->
+  <path d="M 765 590 L 770 610 L 775 1100 L 1500 1100 L 1500 1905 L 480 1915 L 480 2130" stroke="#38a169" stroke-width="1.5" fill="none" marker-end="url(#arrowDashed)" stroke-dasharray="8,4"/>
+
+  <!-- Simplified remote call arrows -->
+  <path d="M 952 660 Q 1100 1000 1100 1900 L 765 2130" stroke="#38a169" stroke-width="1.2" fill="none" marker-end="url(#arrowDashed)" stroke-dasharray="6,3" opacity="0.6"/>
+  <path d="M 592 640 Q 700 1000 1350 1900 L 1065 2130" stroke="#38a169" stroke-width="1.2" fill="none" marker-end="url(#arrowDashed)" stroke-dasharray="6,3" opacity="0.6"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- Internal class relationships -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- ZCL_AFC_TASK_RUNNER → ZCL_AFC_STEP (uses) -->
+  <path d="M 232 640 L 232 660" stroke="#2b6cb0" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+  <!-- ZCL_AFC_STEP → ZCL_AFC_STEP_EXECUTOR (delegates) -->
+  <path d="M 760 780 L 780 650" stroke="#2b6cb0" stroke-width="1.5" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- LEGEND -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <rect x="30" y="2320" width="1540" height="250" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="2350" font-size="15" font-weight="bold" fill="#1a202c">Legenda</text>
+  <line x1="60" y1="2360" x2="1540" y2="2360" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Legend Row 1 -->
+  <rect x="80" y="2375" width="30" height="20" rx="4" fill="#3182ce"/>
+  <text x="120" y="2390" font-size="11" fill="#2d3748">Report (Entry Point)</text>
+
+  <rect x="320" y="2375" width="30" height="20" rx="4" fill="#1a365d"/>
+  <text x="360" y="2390" font-size="11" fill="#2d3748">Classe Globale ABAP OO</text>
+
+  <rect x="580" y="2375" width="30" height="20" rx="4" fill="#edf2f7" stroke="#cbd5e0" stroke-width="1"/>
+  <text x="620" y="2390" font-size="11" fill="#2d3748">Metodo (method)</text>
+
+  <rect x="820" y="2375" width="30" height="20" rx="4" fill="url(#goldGrad)"/>
+  <text x="860" y="2390" font-size="11" fill="#2d3748">Tabella DB (SE11)</text>
+
+  <rect x="1060" y="2375" width="30" height="20" rx="4" fill="#f0fff4" stroke="#48bb78" stroke-width="1.5"/>
+  <text x="1100" y="2390" font-size="11" fill="#2d3748">Function Module RFC</text>
+
+  <rect x="1320" y="2375" width="30" height="20" rx="4" fill="#553c9a"/>
+  <text x="1360" y="2390" font-size="11" fill="#2d3748">Data Access Layer</text>
+
+  <!-- Legend Row 2 - Arrows -->
+  <line x1="80" y1="2420" x2="130" y2="2420" stroke="#2b6cb0" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="145" y="2425" font-size="11" fill="#2d3748">Chiamata diretta (stessa istanza)</text>
+
+  <line x1="380" y1="2420" x2="430" y2="2420" stroke="#718096" stroke-width="2" marker-end="url(#arrowGray)"/>
+  <text x="445" y="2425" font-size="11" fill="#2d3748">Accesso dati (DB read/write)</text>
+
+  <line x1="700" y1="2420" x2="750" y2="2420" stroke="#38a169" stroke-width="2" marker-end="url(#arrowDashed)" stroke-dasharray="6,3"/>
+  <text x="765" y="2425" font-size="11" fill="#2d3748">Chiamata remota RFC (opzionale)</text>
+
+  <line x1="1050" y1="2420" x2="1100" y2="2420" stroke="#718096" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="1115" y="2425" font-size="11" fill="#2d3748">Relazione / Dipendenza</text>
+
+  <!-- Legend Row 3 - Method colors -->
+  <text x="80" y="2460" font-size="11" font-weight="bold" fill="#4a5568">Colori metodi:</text>
+  <rect x="200" y="2447" width="20" height="16" rx="3" fill="#c6f6d5" stroke="#68d391" stroke-width="0.5"/>
+  <text x="225" y="2459" font-size="10" fill="#2d3748">Entry point</text>
+  <rect x="320" y="2447" width="20" height="16" rx="3" fill="#edf2f7" stroke="#cbd5e0" stroke-width="0.5"/>
+  <text x="345" y="2459" font-size="10" fill="#2d3748">Standard</text>
+  <rect x="430" y="2447" width="20" height="16" rx="3" fill="#fed7d7" stroke="#fc8181" stroke-width="0.5"/>
+  <text x="455" y="2459" font-size="10" fill="#2d3748">Validazione</text>
+  <rect x="560" y="2447" width="20" height="16" rx="3" fill="#fefcbf" stroke="#ecc94b" stroke-width="0.5"/>
+  <text x="585" y="2459" font-size="10" fill="#2d3748">Error handling</text>
+  <rect x="700" y="2447" width="20" height="16" rx="3" fill="#bee3f8" stroke="#63b3ed" stroke-width="0.5"/>
+  <text x="725" y="2459" font-size="10" fill="#2d3748">Remote call</text>
+  <rect x="830" y="2447" width="20" height="16" rx="3" fill="#feebc8" stroke="#ed8936" stroke-width="0.5"/>
+  <text x="855" y="2459" font-size="10" fill="#2d3748">Stub / TODO</text>
+
+  <!-- Legend Row 4 - Flow description -->
+  <line x1="60" y1="2475" x2="1540" y2="2475" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="3"/>
+  <text x="80" y="2498" font-size="11" fill="#4a5568" font-weight="bold">Flusso principale:</text>
+  <text x="80" y="2518" font-size="11" fill="#718096" font-family="Consolas, monospace">ZAFC_TASK_RUNNER → ZCL_AFC_TASK_RUNNER.execute() → ZCL_AFC_STEP.factory() → initial_check → submit → ZCL_AFC_STEP_EXECUTOR → Remote FM</text>
+  <text x="80" y="2538" font-size="11" fill="#718096" font-family="Consolas, monospace">ZAFC_TASK_CHECKER → ZCL_AFC_TASK_CHECKER.execute() → check_status() → check_job/chain/papm_status() → Remote FM (stato)</text>
+  <text x="80" y="2558" font-size="10" fill="#a0aec0">Versione: 2.0 | Aggiornato: 2026-08-10 | Sistema: SAP BW/4HANA — Intesa San Paolo AFC Orchestrator</text>
+
+</svg>

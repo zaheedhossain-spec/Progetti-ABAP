@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/zhossain012/**)",
+      "Read(//c/Users/zhossain012/.claude/**)",
+      "PowerShell(claude mcp *)",
+      "PowerShell(python *)",
+      "PowerShell(pip install *)",
+      "mcp__sap-adt__test_connection",
+      "mcp__sap-adt__search_objects",
+      "mcp__sap-adt__read_class_source",
+      "mcp__sap-adt__read_class_includes",
+      "mcp__sap-adt__read_program_source",
+      "mcp__sap-adt__read_function_module",
+      "mcp__sap-adt__read_table_definition",
+      "mcp__sap-adt__check_syntax",
+      "mcp__sap-adt__execute_sql",
+      "mcp__sap-adt__get_transport_requests"
+    ],
+    "deny": []
+  }
+}

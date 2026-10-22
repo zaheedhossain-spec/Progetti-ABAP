@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DTEL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD04V>
+    <ROLLNAME>ZAFC_MIME_TYP</ROLLNAME>
+    <DDLANGUAGE>I</DDLANGUAGE>
+    <HEADLEN>09</HEADLEN>
+    <SCRLEN1>09</SCRLEN1>
+    <SCRLEN2>09</SCRLEN2>
+    <SCRLEN3>09</SCRLEN3>
+    <DDTEXT>Consent Management: TIPO MIME ( ODATA )</DDTEXT>
+    <REPTEXT>TIPO MIME</REPTEXT>
+    <SCRTEXT_S>TIPO MIME</SCRTEXT_S>
+    <SCRTEXT_M>TIPO MIME</SCRTEXT_M>
+    <SCRTEXT_L>TIPO MIME</SCRTEXT_L>
+    <DTELMASTER>I</DTELMASTER>
+    <DATATYPE>CHAR</DATATYPE>
+    <LENG>000200</LENG>
+    <OUTPUTLEN>000200</OUTPUTLEN>
+   </DD04V>
+  </asx:values>
+ </asx:abap>
+</abapGit>

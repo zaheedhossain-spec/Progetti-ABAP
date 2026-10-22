@@ -1,0 +1,8 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "ZCO_CDS_PLN_PRIORITY",
+      "KONP"
+    ]
+  }
+}

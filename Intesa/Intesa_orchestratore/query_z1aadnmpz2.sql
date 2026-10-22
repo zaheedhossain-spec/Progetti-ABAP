@@ -1,0 +1,341 @@
+INSERT INTO "SAPHANADB"."/BIC/AZ1AADNMPZ2" (
+    ACTUARIALPOR,
+    ACTURIAL_POR,
+    CALMONTH,
+    C_DATAACQGES,
+    MESE_DI_EMIS,
+    TRANCH_DATE,
+    UNITOFACCOUN,
+    ZIO_LEGEN,
+    ZIO_RAMIN,
+    ZCALMONTH,
+    ZSCENARIO,
+    ZPURPOSE,
+    RECORDMODE,
+    KPI_INVEST,
+    KPI_LIQ,
+    KPI_TOTAL
+)
+(
+    -- Tranche ZM1
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N1."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM1"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N1
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N1."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM2
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N2."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM2"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N2
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N2."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM3
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N3."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM3"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N3
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N3."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM4
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N4."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM4"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N4
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N4."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM5
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N5."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM5"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N5
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N5."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM6
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N6."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM6"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N6
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N6."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM7
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N7."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM7"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N7
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N7."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM8
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N8."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM8"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N8
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N8."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZM9
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N9."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZM9"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N9
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N9."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZMD
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N10."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZMD"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N10
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N10."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZMU
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N11."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZMU"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N11
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N11."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+
+    UNION ALL
+
+    -- Tranche ZMO
+    SELECT
+        "ACTUARIALPOR",
+        "ACTURIAL_PORT_MESE",
+        "CALMONTH",
+        "C_DATAACQGEST",
+        "MESE_DI_EMISSIONE",
+        coalesce("TRANCH_DATE", '000000'),
+        "UNITOFACCOUN",
+        N12."ZIO_LEGEN",
+        "ZIO_RAMIN",
+        "CALMONTH"  AS ZCALMONTH,
+        '0001'      AS ZSCENARIO,
+        'ACTUAL'    AS ZPURPOSE,
+        ''          AS RECORDMODE,
+        sum("KPI_INVEST") AS KPI_INVEST,
+        sum("KPI_LIQ")    AS KPI_LIQ,
+        sum("KPI_TOTAL")  AS KPI_TOTAL
+    FROM "_SYS_BIC"."ZPWC_01.ZAIF.ZAIFIF17.Z1AIFIF17/Z1ACVNUMPZMO"
+         ('PLACEHOLDER' = ('$$ZPERIOD_CURRENT$$', '%%CALMONTH%%')) N12
+    WHERE CALMONTH = '%%CALMONTH%%'
+    GROUP BY N12."ZIO_LEGEN", "C_DATAACQGEST", "ACTUARIALPOR", "ZIO_RAMIN",
+             "UNITOFACCOUN", "TRANCH_DATE", "MESE_DI_EMISSIONE",
+             "ACTURIAL_PORT_MESE", "CALMONTH"
+)

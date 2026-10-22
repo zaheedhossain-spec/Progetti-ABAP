@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DTEL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD04V>
+    <ROLLNAME>ZAFC_DE_F_UPDATE_TIME_CFG</ROLLNAME>
+    <DDLANGUAGE>I</DDLANGUAGE>
+    <DOMNAME>FLAG</DOMNAME>
+    <HEADLEN>55</HEADLEN>
+    <SCRLEN1>10</SCRLEN1>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
+    <DDTEXT>Flag tabella ZTB_TIME_CFG</DDTEXT>
+    <REPTEXT>ZTB_TIME_CFG</REPTEXT>
+    <SCRTEXT_S>ZTB_TIME</SCRTEXT_S>
+    <SCRTEXT_M>ZTB_TIME_CFG</SCRTEXT_M>
+    <SCRTEXT_L>ZTB_TIME_CFG</SCRTEXT_L>
+    <DTELMASTER>I</DTELMASTER>
+    <REFKIND>D</REFKIND>
+   </DD04V>
+  </asx:values>
+ </asx:abap>
+</abapGit>

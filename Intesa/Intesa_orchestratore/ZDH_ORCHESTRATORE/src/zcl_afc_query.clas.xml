@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_AFC_QUERY</CLSNAME>
+    <LANGU>I</LANGU>
+    <DESCRIPT>Classe gestione query AFC</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>DYNAMIC_SUBSTITUTION_QUERY</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Sostituzioni</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXEC_QUERY</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Esegue query</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>READ_QUERY_FROM_SO10</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Leggi la query da SO10</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>READ_QUERY_FROM_TABLE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Leggi la query dal customizing</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

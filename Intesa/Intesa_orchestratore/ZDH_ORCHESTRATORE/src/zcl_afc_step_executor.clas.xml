@@ -1,0 +1,136 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_AFC_STEP_EXECUTOR</CLSNAME>
+    <LANGU>I</LANGU>
+    <DESCRIPT>Claase AFC esecuzione step</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>ADD_EMAIL_BODY_LINE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Add line to email message</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CAN_START_BATCH</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Checks if a new batch job can be started</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Dispatcher based on the type of the request</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_CHAIN</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Method to execute a local bw chain</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_FM</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Method to execute a local fm</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_LOCAL</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Dispatcher for internal system</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_PRG</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Method to execute a local prg</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_REMOTE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Dispatcher for external system</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_RFC_DESTINATION</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Get rfc system destination</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SEND_MAIL</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>send mail</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+   <DESCRIPTIONS_SUB>
+    <SEOSUBCOTX>
+     <CMPNAME>ADD_EMAIL_BODY_LINE</CMPNAME>
+     <SCONAME>CT_BODY</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Text Table</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>ADD_EMAIL_BODY_LINE</CMPNAME>
+     <SCONAME>IV_ID_TASK</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>ID Task</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>ADD_EMAIL_BODY_LINE</CMPNAME>
+     <SCONAME>IV_ID_TRANSAZIONE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>char255</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>ADD_EMAIL_BODY_LINE</CMPNAME>
+     <SCONAME>IV_MESSAGGIO</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>char255</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>EXECUTE_CHAIN</CMPNAME>
+     <SCONAME>EV_LOGID</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>ID registro dell&apos;esecuzione di una catena processi</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>EXECUTE_CHAIN</CMPNAME>
+     <SCONAME>IV_POLL</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Booleano</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>EXECUTE_CHAIN</CMPNAME>
+     <SCONAME>IV_SYNC</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Esecuzione sincrona del processo</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_RFC_DESTINATION</CMPNAME>
+     <SCONAME>EV_DESTSYST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destinazione logica (viene indicata alla chiamata funzione)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_RFC_DESTINATION</CMPNAME>
+     <SCONAME>EX_DESTINATION_NOT_FOUND</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destination non trovata</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>SEND_MAIL</CMPNAME>
+     <SCONAME>IV_ID_TASK</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>ID Task</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>SEND_MAIL</CMPNAME>
+     <SCONAME>IV_ID_TRANSAZIONE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>ID transazione</DESCRIPT>
+    </SEOSUBCOTX>
+   </DESCRIPTIONS_SUB>
+  </asx:values>
+ </asx:abap>
+</abapGit>

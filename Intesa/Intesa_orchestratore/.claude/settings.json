@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python -c \"import vsdx; help\\(vsdx.VisioFile.copy_page\\)\")",
+      "PowerShell(python -c \"import vsdx; print\\(vsdx.__version__\\); help\\(vsdx.VisioFile.add_page\\)\")",
+      "PowerShell(python -c \"import vsdx; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\Drawing1.vsdx'\\); p = v.pages[0]; print\\(type\\(p\\)\\); print\\(dir\\(p\\)\\)\")",
+      "PowerShell(python -c \"import vsdx; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\Drawing1.vsdx'\\); p = v.pages[0]; s = p.child_shapes[0]; print\\(type\\(s\\)\\); print\\('text:', repr\\(s.text\\)\\); print\\('x:', s.x, 'y:', s.y\\)\")",
+      "PowerShell(python -c \"import vsdx; import xml.etree.ElementTree as ET; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\Drawing1.vsdx'\\); p = v.add_page\\('Test'\\); print\\('Page xml type:', type\\(p.xml\\)\\); print\\(ET.tostring\\(p.xml, encoding='unicode'\\)[:2000]\\)\")",
+      "PowerShell(python -c \"import vsdx; import xml.etree.ElementTree as ET; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\Drawing1.vsdx'\\); p = v.pages[0]; print\\('page xml type:', type\\(p.xml\\)\\); root = p.xml.getroot\\(\\); print\\('root tag:', root.tag\\); children = list\\(root\\); print\\('children count:', len\\(children\\)\\); print\\('first child tag:', children[0].tag if children else 'none'\\)\")",
+      "PowerShell(python -c \"import vsdx; import xml.etree.ElementTree as ET; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\Drawing1.vsdx'\\); p = v.pages[0]; root = p.xml.getroot\\(\\); children = list\\(root\\); print\\('second child tag:', children[1].tag\\)\")",
+      "PowerShell(python -c \"import vsdx; v = vsdx.VisioFile\\(r'c:\\\\Users\\\\zhossain012\\\\Desktop\\\\Progetti\\\\Intesa\\\\Intesa_orchestratore\\\\flusso_orchestratore.vsdx'\\); print\\(f'Pagine: {len\\(v.pages\\)}'\\); [print\\(f'  {i}: {p.name} - {len\\(p.child_shapes\\)} shapes'\\) for i, p in enumerate\\(v.pages\\)]\")"
+    ]
+  }
+}

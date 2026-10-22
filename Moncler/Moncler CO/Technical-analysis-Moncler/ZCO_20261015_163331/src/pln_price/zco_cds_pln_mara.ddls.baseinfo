@@ -1,0 +1,13 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "MBV_MBEW",
+      "NSDM_E_MARC",
+      "FSH_SEASONS_MAT",
+      "MARA",
+      "T001",
+      "T001K",
+      "ZTMD_MARAFG1"
+    ]
+  }
+}

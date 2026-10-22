@@ -1,0 +1,256 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_AFC_STEP</CLSNAME>
+    <LANGU>I</LANGU>
+    <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>AS_AFC_STEP_CUST</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella di Customizing per gli STEP</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_JOB_LOG</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Checks background job log</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_TIME_OUT</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Checks whether timeout expired</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Initializes internal state</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FACTORY</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Factory: creates instance</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FINAL_CHECK</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Final checks</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_CUSTOMIZING_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Returns step customizing</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_STATO_LOGICO</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Returns logical status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_STATO_TECNICO</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Returns technical status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Returns step data</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>INITIAL_CHECK</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Performs initial checks</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>LOAD_DATA</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Loads task and step data</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>LOG_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Writes log to ZAFC_LOG or SLG0</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>POST_ACTIVITIES</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Post-execution activities</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>PRE_ACTIVITIES</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Pre-execution activities</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RESET</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Resets internal state</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RETRY_ON_FAILURE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Retries after failure logical status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SUBMIT</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Executes program/FM/chain</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SYNC_AFC_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Syncs step with database</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SYNC_AFC_TASK</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Syncs task with database</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>UPDATE_STATO_LOGICO</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Updates logical status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>UPDATE_STATO_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Updates logical and tech status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>UPDATE_STATO_TECNICO</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Updates technical status</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>VALIDATE_EXECUTION_MONTH</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Validates execution month</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>VALIDATE_PARALLELISM</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Validates parallel execution</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>VALIDATE_PREDECESSOR</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Validates predecessor step</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>VALIDATE_PREREQUISITES</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Raccoglie tutte le validazioni in un metodo</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>VALIDATE_WIP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Validates WIP status</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+   <DESCRIPTIONS_SUB>
+    <SEOSUBCOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <SCONAME>IS_AFC_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella di Customizing per gli STEP</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>FACTORY</CMPNAME>
+     <SCONAME>EO_INSTANCE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>FACTORY</CMPNAME>
+     <SCONAME>IS_AFC_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella di Customizing per gli STEP</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_CUSTOMIZING_STEP</CMPNAME>
+     <SCONAME>RS_AFC_STEP_CUST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella Task AFC</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_STATO_LOGICO</CMPNAME>
+     <SCONAME>EV_STATO_LOGICO</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato tecnico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_STATO_TECNICO</CMPNAME>
+     <SCONAME>EV_STATO_TECNICO</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato tecnico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_STEP</CMPNAME>
+     <SCONAME>RS_AFC_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella Task AFC</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>SYNC_AFC_STEP</CMPNAME>
+     <SCONAME>IV_MESSAGE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Messaggio Warning/error</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_LOGICO</CMPNAME>
+     <SCONAME>IV_AFC_STATO_LOGIC</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato logico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_LOGICO</CMPNAME>
+     <SCONAME>IV_MESSAGE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Messaggio Warning/error</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_STEP</CMPNAME>
+     <SCONAME>IV_MESSAGE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Messaggio Warning/error</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_STEP</CMPNAME>
+     <SCONAME>IV_STATO_LOGICO</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato logico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_STEP</CMPNAME>
+     <SCONAME>IV_STATO_TECNICO</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato tecnico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_TECNICO</CMPNAME>
+     <SCONAME>IV_AFC_STATO_TECH</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Stato tecnico</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>UPDATE_STATO_TECNICO</CMPNAME>
+     <SCONAME>IV_MESSAGE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Messaggio Warning/error</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>VALIDATE_PARALLELISM</CMPNAME>
+     <SCONAME>RV_CHECK</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Livello di parallelismo dello step</DESCRIPT>
+    </SEOSUBCOTX>
+   </DESCRIPTIONS_SUB>
+  </asx:values>
+ </asx:abap>
+</abapGit>

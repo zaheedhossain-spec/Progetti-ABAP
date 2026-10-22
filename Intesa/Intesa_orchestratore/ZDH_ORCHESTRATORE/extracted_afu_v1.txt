@@ -1,0 +1,1236 @@
+﻿
+
+
+
+
+
+
+
+
+
+
+
+
+
+Orchestratore SAP Analisi Funzionale OrchestratoreOrchestratore SAP Analisi Funzionale Orchestratore
+Orchestratore SAP Analisi Funzionale Orchestratore
+Orchestratore SAP Analisi Funzionale Orchestratore
+
+
+
+
+AFU Orchestratore SAP
+
+Giugno 2026
+
+
+
+
+
+
+
+
+
+
+
+Topic:
+AFU Orchestratore SAP
+Creator:
+PwC
+Creation date:
+30/06/2026
+Owner:
+-
+Modification date:
+
+Status:
+-
+Version:
+v_1.00
+
+
+Version
+Date
+Modification
+Author
+V_1.00
+30/06/2026
+Creazione Documento
+PwC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Index
+
+1Introduzione5
+2Contesto e finalità della soluzione5
+3Architettura applicativa logica5
+4Architettura tecnica logica6
+4.1SAP AFC7
+4.2Daemon7
+4.3Task runner8
+4.4Task checker9
+4.5Log Manager9
+4.6Status dashboard9
+5Customizing9
+5.1Tipologia degli step da orchestrare10
+5.2Organizzazione delle tabelle di customizing10
+6Esito step e Workflow logico11
+6.1Esito Step11
+6.2Gestione dello stato dei task in AFC12
+6.3Workflow logico del funzionamento dell’Orchestratore13
+6.3.1Caso 1: Workflow in caso di esecuzione con successo15
+6.3.2Caso 2: Workflow in caso di Errore Tecnico18
+6.3.3Workflow in caso di errore di quadratura22
+7Assunzioni progettuali26
+8Annex26
+9Open Point27
+
+
+
+Introduzione
+Il presente documento descrive funzionalmente il comportamento dell’orchestratore SAP nel contesto delle chiusure di bilancio. La soluzione si integra con SAP AFC (Advanced Financial Closing) tramite funzioni standard (Application Programming Interface, API) e ha il compito di coordinare l'esecuzione delle procedure tecniche associate alle voci del calendario di chiusura.
+L’orchestratore consente di efficientare il processo di chiusura contabile attraverso l’esecuzione automatizzata di procedure articolate in più step sulla base delle propedeuticità definite nel calendario di chiusura in SAP AFC. Il sistema può avviare in autonomia alcune procedure in funzione del completamento nel calendario di chiusura dei task predecessori.
+L’orchestratore si innesta all’interno della filiera SAP e si integra con il calendario di chiusura configurato in SAP AFC, che rappresenta il centro di controllo, di governance e di regia del processo, definendone i task, la sequenza e le dipendenze tra gli stessi, le ownership e le tempistiche; in questo contesto, l’orchestratore ne costituisce l’esecutore, garantendo l’attivazione ed il coordinamento operativo delle attività.
+Nei successivi capitoli viene fornita una descrizione del funzionamento di ogni modulo che compongono la soluzione.
+Contesto e finalità della soluzione
+Il processo di chiusura contabile è caratterizzato da un elevato numero di attività tecniche che devono essere eseguite secondo sequenze e priorità predefinite, nel rispetto di vincoli temporali e di dipendenze reciproche. La gestione manuale di tali attività comporta rischi in termini di affidabilità, tracciabilità e tempestività di esecuzione.
+L'orchestratore nasce con la finalità di:
+sequenzializzare il lancio delle procedure tecniche associate alle voci del calendario di chiusura definito in SAP AFC;
+garantire l'affidabilità dell'esecuzione attraverso una gestione asincrona e disaccoppiata degli eventi;
+assicurare il monitoraggio in tempo reale dello stato di avanzamento dei task tecnici;
+centralizzare la tracciabilità delle esecuzioni ai fini di auditing, troubleshooting e analisi storica;
+abilitare l'intervento operativo da parte dei team preposti, con possibilità di verifica degli errori e riattivazione dei task bloccati.
+
+Architettura applicativa logica
+SAP AFC (1) gestisce il calendario di chiusura contabile ed è lo strumento al quale accedono gli utenti e mediante il quale gli stessi tracciano e dichiarano lo stato di avanzamento delle attività di propria competenza. 
+
+L’orchestratore (2) è un modulo sviluppato all’interno del Data Hub, che sulla base dello stato di avanzamento delle attività riportato nel calendario di chiusura in AFC e delle relative propedeuticità, gestisce l’esecuzione dei processi nei sistemi SAP BW (Data Hub), FPSL e S4 e restituisce il relativo esito, in termini di avanzamento dei task del calendario di chiusura, ad AFC. 
+L’orchestratore comunica con SAP AFC attraverso un set di funzioni (3) che permettono al Data Hub di rispondere alle richieste di AFC riguardo allo stato di avanzamento dell’esecuzione dei task e in più in generale a tutte le funzionalità che riguardano l’esecuzione dei task del calendario che abbiano ownership IT e che possano essere eseguiti sulla filiera SAP. 
+I sistemi esterni alla architettura SAP (Data Hub, SAP FPSL, SAP S/4HANA) non sono attualmente coinvolti nel perimetro dell’orchestratore. Tutte le attività esterne a questo perimetro, ma comprese nel calendario di AFC dovranno essere eseguite con le modalità consuete utilizzate in fase di chiusura contabile. 
+Architettura tecnica logica
+L’orchestratore è definito da una serie di moduli che concorrono all’organizzazione e all’esecuzione dei processi della chiusura contabile garantendo la sequenziazione dei processi.
+
+
+SAP AFC
+Rappresenta il punto di avvio e governance dell’intero processo. Tramite questo applicativo si avvia il processo di chiusura contabile centralizzando il controllo dell'orchestrazione sui vari task del calendario di chiusura. La granularità dei task definiti in AFC corrisponde al livello di dettaglio del calendario di chiusura contabile con cui viene monitorato l’avanzamento del processo.
+AFC comunica con l'orchestratore tramite API bidirezionali inviando comandi di esecuzione dei task del calendario di chiusura e ricevendo update sullo stato dei task di cui è stata richiesta l’esecuzione.
+Alcuni task del calendario di AFC si sostanziano in più step tecnici da eseguire sui sistemi della filiera SAP di riferimento. L’esecuzione degli step tecnici è demandata principalmente al task runner dettagliato in seguito.
+Daemon
+È il gestore degli eventi dell’orchestratore che risiede in Data Hub ed è punto di comunicazione con AFC. 
+Le sue funzioni sono:
+riceve da AFC gli eventi di avvio dei task del calendario di chiusura;
+gestisce in modalità asincrona gli eventi, garantendo affidabilità (nessuna perdita di evento) e disaccoppiamento tra il sistema AFC e i moduli interni dell'orchestratore;
+smista gli eventi verso il Task Runner al fine di identificare gli step tecnici associati ad ogni task del calendario di AFC;
+riceve dal task runner gli aggiornamenti di stato dei task e li restituisce ad AFC.
+Task runner
+Come gli altri moduli che compongono l’orchestratore risiede in Data Hub, ha però la possibilità di lanciare procedure ed elaborazioni su tutta la filiera SAP (Data Hub stesso, SAP FPSL, SAP S4). Ad ogni voce del calendario di chiusura in AFC (chiamato task), vengono associate una o più procedure tecniche (chiamati step) che dovranno essere eseguite con le corrette priorità nel sistema target di riferimento. 
+L’abbinamento tra task del calendario di AFC e step tecnici e la loro sequenziazione sono definiti attraverso alcune tabelle di customizing che governano il comportamento del task runner.
+Le procedure che il task runner può lanciare sono definite sulla base delle categorie di elaborazioni già utilizzate nel corso delle chiusure contabili: 
+Process chain: oggetti BW che permettono l’esecuzione di processi specifici di BW come Data transfer process (DTP);
+Programmi: programmi ABAP già utilizzati nel corso delle chiusure correnti. Servono al lancio di funzionalità specifiche come caricamento di file o verifica di alcune condizioni;
+Controlli: il set di controlli già utilizzati nelle chiusure contabili per verificare il buon esito delle procedure o la bontà dei dati caricati sui sistemi target.
+L’esecuzione di ogni step tecnico si sostanzia in tre fasi: 
+Pre-activities: il task runner verifica attraverso alcune procedure la consistenza di alcune condizioni necessarie per l’esecuzione dello step tecnico, ad esempio prima di lanciare il caricamento di un flusso in Data Hub va verificato l’effettivo setup della tabella che governa l’apertura dei periodi contabili sul corretto periodo di riferimento per la chiusura contabile in corso;
+Esecuzione dello step tecnico: se le pre-activities hanno avuto esito positivo il task runner esegue lo step tecnico in oggetto;
+Post-activities: le post activities allo step tecnico permettono di verificare eventuali condizioni a seguito dell’esecuzione dello step, ad esempio il verificarsi di certe condizioni specifiche come l’effettivo caricamento di un flusso a sistema. Questa fase tipicamente serve a verificare lo stato logico di esecuzione di uno step. 
+Oltre all’esecuzione della procedura prevista dallo step tecnico il task runner ha il compito di comunicare con il log manager per aggiornare lo stato delle esecuzioni degli step.
+ Task checker 
+Modulo che permette il monitoraggio dello stato tecnico dei task lanciati dal Task Runner rilevandone lo stato tecnico degli step.
+Si interfaccia con il log manager per identificare gli step di cui verificare lo stato tecnico e ne comunica l’esito al task runner. In questa operatività legge il customizing per interpretare lo stato atteso dagli step tecnici in corso.
+Log Manager
+Il log manager gestisce scritture e letture delle tabelle riservate ai log dei processi eseguiti e in corso. 
+Effettua la persistenza dei log degli step tecnici lanciati dal task runner salvandoli nel repository dei log.
+I log resi persistenti sono finalizzati a:
+Auditing (tracciabilità delle attività di chiusura);
+Risoluzione dei problemi (troubleshooting);
+Analisi storica delle esecuzioni.
+Non si occupa di gestire la comunicazione via mail dello stato degli step in quanto questo passaggio è demandato al calendario di AFC.
+Status dashboard
+La dashboard degli stati rappresenta l’interfaccia di monitoraggio e intervento operativo dedicata al team AMS. Attraverso la dashboard è possibile:
+verificare lo stato di avanzamento dei task tecnici;
+verificare il dettaglio degli eventuali errori;
+riattivare l'esecuzione dei task in stato on-hold (in attesa di intervento dal team AMS);
+sulla base delle attività svolte, modificare sia lo stato tecnico che stato logico di ogni step bloccato o comunque in fase di intervento. Non sarà invece possibile eseguire un cambio di stato dei job conclusi direttamente dalla dashboard degli stati.
+
+
+Customizing
+L’orchestratore è guidato da un customizing centralizzato in Data Hub che ha lo scopo di declinare un insieme di step tecnici per ogni riga di calendario definita in AFC.
+I task che l’orchestratore sarà in grado di gestire saranno quelli con ownership IT, l’insieme di task quindi che prevedono una azione da svolgere a sistema. 
+I restanti task, tipicamente validazioni business o esecuzioni di processi al di fuori della filiera SAP, non sono oggetto di orchestrazione ma dovranno essere svolti manualmente in fase di chiusura contabile dall’utente responsabile. L’interazione con questa tipologia di task sarà quindi definita solo tra utente responsabile del task e il sistema AFC, non ci sarà alcuna interazione tra AFC e l’orchestratore in questo caso e di conseguenza in corrispondenza di questi task il customizing non sarà popolato in Data Hub.
+Tipologia degli step da orchestrare
+Ad ogni task di AFC l’orchestratore, attraverso il customizing, associa una serie di step tecnici da eseguire al fine di poter completare il task proposto da AFC. 
+Le tipologie di step previste sono: 
+esecuzione di process chain: la catena di processo è una funzionalità standard di SAP BW/4HANA (Data Hub) che consente di spostare dati tra le diverse strutture dati;
+esecuzione di programmi: tipicamente usati per caricamento di flussi in Data Hub provenienti dai sistemi gestionali o per eseguire determinate elaborazioni sui flussi già caricati;
+esecuzione di controlli: utilizzati per validare dal punto di vista tecnico e di business (quadrature) i dati dei flussi caricati a sistema
+Organizzazione delle tabelle di customizing
+Le principali tabelle di customizing che permettono di orchestrare i task definiti in AFC si sostanziano in: 
+Tabella di descrizione dei task e degli step: ad ogni task di AFC viene associato uno o più step tecnici da eseguire sui sistemi della filiera SAP. I campi definiti all’interno del customizing di questa tabella sono dettagliati di seguito. 
+Legal entity: in AFC il calendario è declinato per società, allo stesso modo gli step tecnici dettagliati per ogni task di calendario;
+ID AFC: ID tecnico del task di calendario in AFC;
+ID Step: ogni step tecnico è collegato al suo task attraverso la combinazione di questo campo e il precedente;
+ID Predecessore: campo che rappresenta il gruppo dei predecessori all’interno del singolo task oggetto di esecuzione;
+Sistema Target: sistema dove deve essere eseguito lo step tecnico (DH, FPSL, S4);
+Tipologia di step: tipologia di step che deve essere eseguito. La valorizzazione di questo campo può essere, come dettagliato nella sezione precedente, process chain, programmi o controlli;
+Nome dello step da eseguire con relativa variante: ogni programma, catena o controllo può avere una variante che determina i parametri di lancio al fine di eseguire lo step tecnico;
+Flag per dichiarare uno step bloccante in caso di errore: specifici step tecnici possono essere classificati come bloccanti ai fini dell’esecuzione del task associato. Si pensi per esempio ai controlli di L3 prima dell’esposizione del dato verso FPSL;
+Programma o Query che gestisce i check preliminari: buona parte degli step tecnici devono prevedere l’esecuzione di alcune attività preliminari che hanno lo scopo di verificare che ci siano le condizioni per eseguire lo step. Ad esempio, in fase di lancio di un caricamento l’attività preliminare prevede il check della tabella del timing che gestisce i periodi di chiusura per verificare che sia correttamente configurata;
+Programma o Query che gestisce le post activities: molti step tecnici prevedono un sotto step di post activities che verificano lo stato logico dello step stesso, come definito nella sezione successiva;
+Flag livello di parallelismo: ogni step può essere eseguito in parallelo piuttosto che in modalità sequenziale;
+Flag frequenza: serie di flag che identificano con quale frequenza deve essere eseguito lo step: alla prima chiusura dell’anno, ogni mese o all’inizio del trimestre;
+Tempo di time-out: time-out in ore per cui un singolo step tecnico può essere eseguito. Allo scadere del time-out il team AMS deciderà come comportarsi con lo step specifico, se deve essere ampliato il periodo di time-out oppure se sufficiente dichiarare che lo step non verrà eseguito nel contesto della chiusura in corso;
+Flag di riciclo attività: nel caso in cui lo stato logico non sia concluso a valle dell’esecuzione dello step, questo flag indica all’orchestratore di riconsiderare lo step per la prossima schedulazione;
+Flag tipologia errore: questo flag descrive come debba essere gestita la comunicazione nel caso lo step vada in errore. Si descrivono quindi due stati: errore tecnico (T) ed errore di business (B). 
+Tabella di descrizione del gruppo predecessori: è una tabella che dato un task raccoglie tutti gli step predecessori associati all’interno del medesimo task. La gestione delle dipendenze tra più task di calendario è in realtà gestita attraverso il calendario in AFC e non c’è quindi necessità di gestire questo tipo di dipendenza nel customizing dell’orchestratore.
+
+Esito step e Workflow logico
+Esito Step
+L’orchestratore, attraverso le componenti di Task Runner e Task Checker, governa l’esecuzione degli step tecnici propedeutici al completamento del task in AFC, monitorandone lo stato lungo tutto il ciclo di vita.
+L’esecuzione di uno step tecnico è descritta attraverso due stati distinti e complementari:
+Stato Tecnico: esprime il corretto completamento del job che esegue uno step tecnico, rappresentandone quindi l’esito dal punto di vista esecutivo;
+Stato Logico: esprime il raggiungimento dell’obiettivo dello specifico step tecnico, rappresentandone l’avanzamento e l’esito nel processo applicativo o di business.
+Dunque, lo stato tecnico non verifica il contenuto o la qualità del risultato prodotto, ma esclusivamente il corretto completamento dell’esecuzione.
+Questa distinzione consente di separare i casi in cui l’esecuzione tecnica del job termina correttamente da quelli in cui, pur in presenza di un esito tecnico positivo, lo step tecnico non genera il risultato atteso dal punto di vista applicativo o di business.
+Un classico esempio è il caricamento di un flusso dati in arrivo dai sistemi di portafoglio. 
+Il flusso dati viene caricato attraverso un programma di caricamento, il quale viene schedulato ad intervalli regolari dal momento in cui è previsto l’arrivo del flusso sulle directory visibili dal Data Hub. 
+Il programma potrebbe girare a vuoto, senza caricare alcun flusso, nel caso in cui il file non sia ancora arrivato sulle cartelle del Data Hub. Al termine dell’esecuzione il programma conclude con esito positivo. Lo stato tecnico in questo caso è “technical OK”, mentre lo stato logico, in termini di completamento del task, è ancora in WIP in quanto il flusso non è ancora stato caricato sulle strutture dati del Data Hub. In questo caso il programma di caricamento viene rischedulato per una nuova esecuzione appena possibile in attesa dell’arrivo dei file sulle directory in input al Data Hub.
+Di seguito sono riportate le possibili tipologie di esito dei due stati sopra descritti. 
+Esito Stato Tecnico
+Descrizione esito stato tecnico
+New
+Step creato e non ancora valutato
+Ready to start 
+Step pronto per esecuzione (validazione da task runner completata)
+In progress
+Step attualmente in esecuzione
+Technical OK
+Step terminato correttamente dal punto di vista tecnico
+Technical KO
+Step interrotto o terminato con errore tecnico
+Technical on-hold
+Esecuzione step sospesa in attesa di valutazione o intervento
+
+
+Esito Stato Logico
+Descrizione esito stato tecnico
+New
+Task non ancora avviato
+Work in Progress - WIP
+Task in corso di esecuzione
+Completed 
+Task completato con successo
+Completed with warnings
+Task completato con anomalie non bloccanti (es. time-out)
+Completed with error 
+Task completato ma con errore logico (es. quadrature non corrette)
+On-hold 
+Task in stand-by, in attesa di intervento
+Gestione dello stato dei task in AFC
+In AFC ogni task ad ora è definito come tipologia “nota”, dove ad ogni task è associata solo una descrizione che descrive l’attività ed eventuali suoi predecessori e/o successori. Fino ad ora questa configurazione è risultata essere sufficiente non essendoci stata, fino ad ora, la necessità di gestire la comunicazione con altri sistemi. Con l’introduzione dell’orchestratore sarà necessario rivedere la tipologia di task che sostanziano il calendario in AFC in modo che rispecchino una tipologia di task che consente la comunicazione con data hub attraverso API. 
+Allo stesso modo dovranno essere rivisti gli stati attualmente utilizzati per garantire una corretta descrizione degli eventi come dettagliato nella sezione precedente.
+Workflow logico del funzionamento dell’Orchestratore 
+Nel seguente esempio viene rappresentato l’elenco dei task presenti a calendario AFC inerenti alla validazione del VSP report check 1. Le attività di calendario riconducibili ai task 18-1, 18-2, 18-3, 18-4, 18-5, 18-14, 18-7 sono attività extra filiera SAP e di conseguenza, non oggetto di orchestrazione. Infatti, l’orchestratore interviene solo per le attività 7-1 e 18-6. 
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+
+Per ciascun task AFC possono essere collegati più step tecnici gestiti dall’orchestratore. Un task AFC si considera completato quando ciascun step tecnico ad esso collegato risulta anch’esso completato con successo. Ad esempio, per il task 18-6 “Report check 1 VSP” si riportano gli step presenti a calendario tecnico:
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+
+L’esecuzione degli step tecnici sopra riportati, verrà gestita dall’orchestratore secondo i seguenti tre workflow logici principali:
+Caso 1: esecuzione con successo
+Caso 2: errore tecnico
+Caso 3: errore di quadratura
+
+
+Caso 1: Workflow in caso di esecuzione con successo
+Valutazione step: Ready to startTime-out raggiunto?Esecuzione attività preliminari allo stepEsito attività preliminariLancio step tecnicoStep tecnico completatoJob concluso correttamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISIValutazione step: Ready to startTime-out raggiunto?Esecuzione attività preliminari allo stepEsito attività preliminariLancio step tecnicoStep tecnico completatoJob concluso correttamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISI
+Valutazione step: Ready to start
+Time-out raggiunto?
+Esecuzione attività preliminari allo step
+Esito attività preliminari
+Lancio step tecnico
+Step tecnico completato
+Job concluso correttamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+Valutazione step: Ready to start
+Time-out raggiunto?
+Esecuzione attività preliminari allo step
+Esito attività preliminari
+Lancio step tecnico
+Step tecnico completato
+Job concluso correttamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+
+Il workflow illustrato sopra descrive il percorso logico seguito da uno step, dalla fase in cui risulta pronto per l’esecuzione fino al suo completamento senza errori.
+L’orchestratore avvia l’esecuzione degli step tecnici una volta che i task predecessori in AFC sono stati completati e lo step a cui si collega l’orchestratore è in stato “In elaborazione” come nella rappresentazione sottostante. 
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+In elaborazione
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+Non iniziato
+
+Una volta che un task AFC è attivato e pronto per essere eseguito, si procede automaticamente con l’esecuzione di tutti gli step tecnici associati (se presenti) in capo all’orchestratore. All’interno di questa casistica ogni step tecnico eseguito si conclude con esito positivo, senza necessità di interventi:
+Stato logico: Completed
+Stato Tecnico: Technical OK
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+Completed
+Technical OK
+
+Una volta completati con successo tutti gli step tecnici, l’orchestratore aggiorna lo stato del relativo task AFC da “In elaborazione” a “Completato”. Di conseguenza, poiché il task predecessore si è concluso correttamente, il task successore AFC 18-7 “Validazione VSP report check 1” passa allo stato “In elaborazione”.
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+Completato
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+In elaborazione
+
+Caso 2: Workflow in caso di Errore Tecnico
+Valutazione step:Ready to startTime-out raggiunto?Esecuzioneattivitàpreliminari allo stepEsito attivitàpreliminariLancio steptecnicoStep tecnicocompletatoJob conclusocorrettamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISIAMS verificaeventualeremediationStato logicoWIP / on holdStato tecnicoTechnical KOValutazionetipologia dierroreIn attesa di ulteriori eventi?Stato logicoWIP / Completed with errorStato tecnicoReady to start / Technical KONOErrore TecnicoNOStato logicoWIPStato tecnicoReady to startSIValutazione step:Ready to startTime-out raggiunto?Esecuzioneattivitàpreliminari allo stepEsito attivitàpreliminariLancio steptecnicoStep tecnicocompletatoJob conclusocorrettamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISIAMS verificaeventualeremediationStato logicoWIP / on holdStato tecnicoTechnical KOValutazionetipologia dierroreIn attesa di ulteriori eventi?Stato logicoWIP / Completed with errorStato tecnicoReady to start / Technical KONOErrore TecnicoNOStato logicoWIPStato tecnicoReady to startSI
+Valutazione step:Ready to start
+Time-out raggiunto?
+Esecuzioneattivitàpreliminari allo step
+Esito attivitàpreliminari
+Lancio steptecnico
+Step tecnicocompletato
+Job conclusocorrettamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+AMS verificaeventualeremediation
+Stato logicoWIP / on hold
+Stato tecnicoTechnical KO
+Valutazionetipologia dierrore
+In attesa di ulteriori eventi?
+Stato logicoWIP / Completed with error
+Stato tecnicoReady to start / Technical KO
+NO
+Errore Tecnico
+NO
+Stato logicoWIP
+Stato tecnicoReady to start
+SI
+Valutazione step:Ready to start
+Time-out raggiunto?
+Esecuzioneattivitàpreliminari allo step
+Esito attivitàpreliminari
+Lancio steptecnico
+Step tecnicocompletato
+Job conclusocorrettamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+AMS verificaeventualeremediation
+Stato logicoWIP / on hold
+Stato tecnicoTechnical KO
+Valutazionetipologia dierrore
+In attesa di ulteriori eventi?
+Stato logicoWIP / Completed with error
+Stato tecnicoReady to start / Technical KO
+NO
+Errore Tecnico
+NO
+Stato logicoWIP
+Stato tecnicoReady to start
+SI
+
+
+La seconda casistica descrive uno scenario in cui l’esecuzione tecnica del job termina con successo, ma lo step non produce il risultato atteso. Se il completamento dello step dipende da ulteriori eventi, ad esempio la disponibilità di un file mancante, lo step viene rischedulato per una nuova esecuzione. In assenza di tali condizioni, l’orchestratore valuta la tipologia di anomalia e rileva la presenza di un errore tecnico.
+Un esempio di errore tecnico si verifica quando uno step di caricamento file non viene completato correttamente, impedendo l’acquisizione del file a causa della presenza di campi non conformi, ad esempio a seguito di una malformazione sul campo dell’Actuarial Portfolio.
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+WIP/On-Hold
+Technical KO
+
+Durante questa fase, avremo:
+Stato logico: “WIP / On-Hold”
+Stato tecnico: “Technical KO”
+In questo caso l’anomalia viene presa in carico da AMS, che effettua le verifiche necessarie e definisce l’eventuale intervento correttivo. Lo stato del task nel calendario di AFC rimane “In elaborazione”.
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+In elaborazione
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+Non iniziato
+
+Una volta risolta l’anomalia, lo step è pronto per essere ri-eseguito (Ready to start).
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+WIP/On-Hold
+Ready to start
+
+A questo punto, l’orchestratore riesegue l’ultimo step tecnico, che si completa correttamente senza errori.
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+Completed
+Technical OK
+
+Poiché tutti gli step tecnici associati al task AFC 18-6 “Report check 1 VSP” sono stati completati con successo, il task viene aggiornato allo stato “Completato” e il processo prosegue con il task successivo.
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+Completato
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+In elaborazione
+
+
+
+
+Caso 3: Workflow in caso di errore di quadratura
+Valutazione step:Ready to startTime-out raggiunto?Esecuzioneattivitàpreliminari allo stepEsito attivitàpreliminariLancio steptecnicoStep tecnicocompletatoJob conclusocorrettamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISIAMS e Businessvalidano laremediationStato logicoCompleted with errorStato tecnicoTechnical KOValutazionetipologia dierroreIn attesa di ulteriori eventi?Stato logicoWIPStato tecnicoReady to startNONOStato logicoWIPStato tecnicoReady to startSIValutazione step:Ready to startTime-out raggiunto?Esecuzioneattivitàpreliminari allo stepEsito attivitàpreliminariLancio steptecnicoStep tecnicocompletatoJob conclusocorrettamente?Step conclusocorrettamente?Stato logicoCompletedStato tecnicoTechnical OKNORC = 0SISIAMS e Businessvalidano laremediationStato logicoCompleted with errorStato tecnicoTechnical KOValutazionetipologia dierroreIn attesa di ulteriori eventi?Stato logicoWIPStato tecnicoReady to startNONOStato logicoWIPStato tecnicoReady to startSI
+Valutazione step:Ready to start
+Time-out raggiunto?
+Esecuzioneattivitàpreliminari allo step
+Esito attivitàpreliminari
+Lancio steptecnico
+Step tecnicocompletato
+Job conclusocorrettamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+AMS e Businessvalidano laremediation
+Stato logicoCompleted with error
+Stato tecnicoTechnical KO
+Valutazionetipologia dierrore
+In attesa di ulteriori eventi?
+Stato logicoWIP
+Stato tecnicoReady to start
+NO
+NO
+Stato logicoWIP
+Stato tecnicoReady to start
+SI
+Valutazione step:Ready to start
+Time-out raggiunto?
+Esecuzioneattivitàpreliminari allo step
+Esito attivitàpreliminari
+Lancio steptecnico
+Step tecnicocompletato
+Job conclusocorrettamente?
+Step conclusocorrettamente?
+Stato logicoCompleted
+Stato tecnicoTechnical OK
+NO
+RC = 0
+SI
+SI
+AMS e Businessvalidano laremediation
+Stato logicoCompleted with error
+Stato tecnicoTechnical KO
+Valutazionetipologia dierrore
+In attesa di ulteriori eventi?
+Stato logicoWIP
+Stato tecnicoReady to start
+NO
+NO
+Stato logicoWIP
+Stato tecnicoReady to start
+SI
+
+La terza casistica descrive uno scenario in cui lo step tecnico risulta completato, ma presenta un’anomalia funzionale, ad esempio un’incoerenza o una quadratura errata dei dati caricati. 
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+Completed with error
+Technical KO
+
+L’esecuzione dei controlli tecnici sul Report check 1, effettuata a valle del caricamento dei file VSP provenienti dai diversi gestionali, ha rilevato un errore di quadratura, riconducibile quindi a un’anomalia di business.
+In questa fase, gli stati dello step sono i seguenti:
+Stato tecnico: “Technical KO”
+Stato logico: “Completed with error”
+In questo scenario è richiesto il coinvolgimento del Business, con eventuale supporto di AMS, per analizzare l’anomalia e definire la relativa remediation. Durante questa attività, lo stato del task nel calendario AFC si modifica in “Completed with error”.
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+Completed with error
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+Non iniziato
+
+
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+WIP
+Ready to start
+
+
+18-6-4
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-5
+Esecuzione controlli tecnici Report check 1
+New
+New
+La remediation identificata può richiedere la riapertura di uno dei task predecessori coinvolti nel caricamento del file. Ad esempio, se l’anomalia riguarda il caricamento del VSP da KRendite, è necessario inviare un nuovo file. 
+Di conseguenza, l’owner del task 18-14 “Scarico VSP da KRendite alla data di riferimento” dovrà riaprire il task nel calendario AFC per tracciare il riciclo, depositare su Caronte il nuovo file K-Rendite e, successivamente, dichiarare completato il task 18-14. A livello di orchestratore, viene quindi riaperto lo step 18-6-3, mentre lo step 18-6-5 torna allo stato iniziale “New”. Nel frattempo, il Log Manager storicizza l’errore rilevato dai controlli tecnici e i relativi stati registrati nell’esecuzione precedente.
+
+L’orchestratore riprende il caricamento del VSP da K-Rendite senza riaprire lo step successivo di caricamento del VSP manuale, poiché quest’ultimo è indipendente dal caricamento del VSP da K-Rendite.
+ID task
+Descrizione task AFC
+ID step tecnico
+Descrizione step tecnico
+Stato logico
+Stato tecnico
+18-6
+Report check 1 VSP
+
+18-6-1
+Acquisizione file VSP pre-convalida da Universo
+Completed
+Technical OK
+
+
+18-6-2
+Acquisizione file VSP pre-convalida da EasyColl
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida da KRendite
+Completed
+Technical OK
+
+
+18-6-3
+Acquisizione file VSP pre-convalida manuale
+Completed
+Technical OK
+
+
+18-6-4
+Esecuzione controlli tecnici Report check 1
+Completed
+Technical OK
+
+Tutti gli step tecnici collegati al task AFC 18-6 sono stati eseguiti con successo; quindi, lo stato del task risulta ‘Completato’ e si procede con il task successore.
+ID Task
+Descrizione task AFC
+Task predecessori
+Owner
+Orchestratore
+Stato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-1
+Scarico VSP da Universo alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-2
+Scarico VSP da EasyColl alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-14
+Scarico VSP da KRendite alla data di riferimento
+
+ISPA | BvG|
+NO
+Completato
+18-3
+Elaborazione VSP
+
+ISPA | BvG|
+NO
+Completato
+18-4
+Controllo dei flussi ricevuti
+
+ISPA | BvG|
+NO
+Completato
+18-5
+Predisposizione ed invio del flusso manuale
+
+ISPA | BvG|
+NO
+Completato
+7-1
+Acquisizione e contabilizzazione flussi Co.Tec
+
+ISPA | IT |
+SI
+Completato
+18-6
+Report check 1 VSP
+18-5, 7-1
+ISPA | IT |
+SI
+Completato
+18-7
+Validazione VSP report check 1
+
+ISPA | BvG|
+NO
+In elaborazione
+
+
+Assunzioni progettuali
+Devono essere considerate nel perimetro delle attività gestite dall’orchestratore tutti i task gestiti attraverso AFC con ownership IT e afferenti a sistemi della filiera SAP: DH, FPSL, S4/HANA; 
+L’orchestratore non dovrà aggiungere automazioni ma solo sequenziare in un ordine logico le attività già rese automatiche nel processo as-is. Eventuali automazioni che possono essere proposte verranno dettagliate in evolutive specifiche;
+
+Annex
+File
+File Name
+Description
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Open Point
+#
+Description
+Owner
+Deadline
+
+
+
+
+

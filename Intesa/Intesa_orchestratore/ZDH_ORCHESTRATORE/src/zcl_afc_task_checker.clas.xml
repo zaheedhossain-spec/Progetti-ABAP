@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_AFC_TASK_CHECKER</CLSNAME>
+    <LANGU>I</LANGU>
+    <DESCRIPT>Classe per Task Checker</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_CHAIN_STATUS</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Verifica stato CHAIN</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_JOB_STATUS</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Verifica stato JOB</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_PAPM_STATUS</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Verifica stato Run PAPM</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_STATUS</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Verifica lo stato</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CLASS_CONSTRUCTOR</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>CLASS_CONSTRUCTOR</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Execute</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_DESTINATION</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>RFC Destination</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_NEXT_STEP</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Legge step da valutare</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>TIMEOUT</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Verifica se il job supera il tempo di esecuzione predefinito</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+   <DESCRIPTIONS_SUB>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_CHAIN_STATUS</CMPNAME>
+     <SCONAME>IV_DEST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destinazione logica (viene indicata alla chiamata funzione)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_CHAIN_STATUS</CMPNAME>
+     <SCONAME>IV_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_JOB_STATUS</CMPNAME>
+     <SCONAME>IV_DEST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destinazione logica (viene indicata alla chiamata funzione)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_JOB_STATUS</CMPNAME>
+     <SCONAME>IV_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_PAPM_STATUS</CMPNAME>
+     <SCONAME>IV_DEST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destinazione logica (viene indicata alla chiamata funzione)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_PAPM_STATUS</CMPNAME>
+     <SCONAME>IV_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>CHECK_STATUS</CMPNAME>
+     <SCONAME>IV_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_DESTINATION</CMPNAME>
+     <SCONAME>EV_DEST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Destinazione logica (viene indicata alla chiamata funzione)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_DESTINATION</CMPNAME>
+     <SCONAME>IS_CUST</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Tabella di Customizing per gli STEP</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>GET_NEXT_STEP</CMPNAME>
+     <SCONAME>RO_NEXT_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>TIMEOUT</CMPNAME>
+     <SCONAME>IV_STEP</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Classe per la gestione di un singolo step</DESCRIPT>
+    </SEOSUBCOTX>
+   </DESCRIPTIONS_SUB>
+  </asx:values>
+ </asx:abap>
+</abapGit>

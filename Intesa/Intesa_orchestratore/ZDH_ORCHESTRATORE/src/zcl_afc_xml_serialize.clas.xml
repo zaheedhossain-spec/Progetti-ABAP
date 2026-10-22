@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_AFC_XML_SERIALIZE</CLSNAME>
+    <LANGU>I</LANGU>
+    <DESCRIPT>XML Serialize/Deserialize helpers</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>DESERIALIZE_V2</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Deserialize any payload with optional decompression first</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SERIALIZE</CMPNAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>XML Serialize</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+   <DESCRIPTIONS_SUB>
+    <SEOSUBCOTX>
+     <CMPNAME>SERIALIZE</CMPNAME>
+     <SCONAME>IV_SER_NO_INITIAL</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>Elemento dati per dominio BOOLE: TRUE (=&apos;X&apos;) e FALSE (=&apos; &apos;)</DESCRIPT>
+    </SEOSUBCOTX>
+    <SEOSUBCOTX>
+     <CMPNAME>SERIALIZE</CMPNAME>
+     <SCONAME>IV_TYPE</SCONAME>
+     <LANGU>I</LANGU>
+     <DESCRIPT>XML-Format</DESCRIPT>
+    </SEOSUBCOTX>
+   </DESCRIPTIONS_SUB>
+  </asx:values>
+ </asx:abap>
+</abapGit>
