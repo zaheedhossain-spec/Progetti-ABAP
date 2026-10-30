@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__sap-adt__write_class_source",
+      "mcp__sap-adt__write_program_source",
+      "mcp__sap-adt__create_class",
+      "mcp__sap-adt__activate_object"
+    ]
+  }
+}
